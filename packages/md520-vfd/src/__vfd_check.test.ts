@@ -236,6 +236,33 @@ describe('LED 键盘：三级菜单与编辑语义', () => {
     expect(reduceKeypad(s, 'MENU_LONG', defaults, false).state.area).toBe('aux');
   });
 
+  it('实验2 的 F0-08→35→changed 步骤序列与键盘状态机一致', () => {
+    let s = { ...INITIAL_KEYPAD };
+    const values = { ...defaults };
+    const press = (k: Parameters<typeof reduceKeypad>[1]) => {
+      const r = reduceKeypad(s, k, values, false);
+      s = r.state;
+      if (r.event?.commit) values[r.event.commit.code] = r.event.commit.value;
+    };
+    // PRG → OK → △△ → OK：L1 F0 → L2 F0-08 → L3 50.00
+    (['PRG', 'OK', 'UP', 'UP', 'OK'] as const).forEach(press);
+    expect(s.level).toBe(3);
+    expect(groupParams(s, values)[s.paramIndex]?.code).toBe('F0-08');
+    expect(s.editValue).toBe(50);
+    // 进 L3 默认闪最右百分位：◀◀◀ 到十位，▽▽ 得 30；▶ 到个位，△△△△△ 得 35；OK 保存后跳到 F0-10
+    (['LEFT', 'LEFT', 'LEFT', 'DOWN', 'DOWN', 'RIGHT', 'UP', 'UP', 'UP', 'UP', 'UP', 'OK'] as const).forEach(press);
+    expect(values['F0-08']).toBe(35);
+    expect(s.level).toBe(2);
+    expect(groupParams(s, values)[s.paramIndex]?.code).toBe('F0-10');
+    // 两次 PRG 回主显，短按两次 MENU 到 changed，再进 L2 看参数码
+    (['PRG', 'PRG', 'MENU', 'MENU', 'PRG', 'OK'] as const).forEach(press);
+    expect(s.menu).toBe('changed');
+    expect(s.level).toBe(2);
+    const codes = visibleParams(s.menu, values).map((p) => p.code);
+    expect(codes).toContain('F0-08');
+    expect(codes).not.toContain('F0-02');
+  });
+
   it('五位主显示与闪烁位', () => {
     expect(formatMain(MD520_PARAM_MAP['F0-08'], 50)).toBe('05000');
     expect(digitPlaces(MD520_PARAM_MAP['F0-17'])).toHaveLength(5);
