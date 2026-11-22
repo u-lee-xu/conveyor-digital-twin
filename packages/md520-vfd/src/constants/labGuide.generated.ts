@@ -1,9 +1,4 @@
 /* 由 docs/generate-lab-guide.cjs 自动生成，请勿手改；重跑脚本即同步 */
-export type AutoRule =
-  | { kind: 'level'; value: number }
-  | { kind: 'param'; code: string; value: number }
-  | { kind: 'running'; value: boolean }
-  | { kind: 'di'; key: string; value: boolean };
 export interface LabEntry {
   g: string;
   n: number;
@@ -11,7 +6,6 @@ export interface LabEntry {
   mode: string;
   goal: string;
   steps: string[];
-  auto?: (AutoRule | null)[];
   expect: string;
   watch: string;
   trap: string;
@@ -67,25 +61,11 @@ export const LABS: LabEntry[] = [
     "mode": "手动",
     "goal": "学会用面板找到并修改一个参数。三级菜单就是 L1 参数组 → L2 参数码 → L3 设定值三层，进一层按 OK、退一层按 PRG。",
     "steps": [
-      "① 在设备列表点「MD520 变频器」卡片进入场景。② 看左侧面板「运行模式」下的两个按钮：🎮 手动、🔌 仿真。③ 点蓝色的 🎮 手动按钮（进来时它已默认选中；若亮着的是橙色仿真，就点一下手动切换）。本实验到此为止不用连 PLC、不用点连接面板，直接操作下面第 2 步的键盘即可。",
+      "点击蓝色的 🎮 手动按钮，切换到手动控制页面。（进来时它已默认选中；若亮着的是橙色仿真，就点一下手动切换）",
       "面板左上那颗印着 ↩ 的键就是 PRG 键（鼠标悬停显示「PRG ↩ · 编程/返回键」）。按它进 L1，用 △ 递增键切到 F0 组，按中央 OK 进 L2，用 △ 选到 `F0-08`，再按 OK 进 L3。",
       "L3 主显是 50.00 且有一位在闪：◀▶ 左右键选闪烁位，△▽ 上下键把预置频率改成 30.00Hz。",
       "按 OK 再进 L3，把 30.00 改成 35.00 后按 PRG 退出不保存；再按 OK 进 L3 看数值——还是 30.00 就说明没保存。",
       "再改成 40.00 并按 OK 保存，看主显变成 40.00 且跳到下一个参数码。"
-    ],
-    "auto": [
-      null,
-      {
-        "kind": "level",
-        "value": 3
-      },
-      {
-        "kind": "param",
-        "code": "F0-08",
-        "value": 30
-      },
-      null,
-      null
     ],
     "expect": "改成 35.00 后按 PRG 退出不保存，再进 L3 显示的仍是 30.00；改成 40.00 按 OK 保存后主显 40.00 并跳到下一个参数。参数标「停机更改」时运行中改不了。",
     "watch": "主/辅显示区、闪烁位、状态行 L1/L2/L3",
@@ -96,15 +76,18 @@ export const LABS: LabEntry[] = [
     "n": 2,
     "name": "四种菜单与主辅显示区",
     "mode": "手动",
-    "goal": "区分 basic / user / changed / fault 四种菜单，掌握菜单键点按与长按。",
+    "goal": "看清四种菜单怎么切、每个菜单下能看到什么，并用长按 MENU 找到主/辅显示区的当前区指示。",
     "steps": [
-      "点按菜单键循环四种菜单，观察 basic 与 user 的参数条数。",
-      "先改几个参数，再切到 changed，确认只列出改过出厂值的参数。",
-      "长按菜单键 600ms 切主/辅显示区；切到 fault 看故障列表。"
+      "先看显示窗下方四个菜单灯：初始亮 ⚙ basic。短按右侧印 ⌂ 的 MENU 键一次，亮灯变成 F2 user；继续短按依次看 ✎ changed、⚠ fault，再按一次回到 ⚙ basic。",
+      "在 ⚙ basic 下按 ↩ PRG 进 L1（主显显示组字母），按 OK 进 L2（主显显示参数码），用 △/▽ 翻当前组；按 PRG 回 L1、△ 切下一组、再按 OK 进 L2，依次看 F0、F4、FC、FD、U0，共 24 个参数码。看完按两次 PRG 回主显。",
+      "短按 MENU 到 F2 user 灯亮，按 PRG → OK 进 L2，用 △/▽ 翻看：只出现 F0-02、F0-03、F0-08、F0-17、F0-18、F4-11、FD-02 这 7 项。按两次 PRG 回主显。",
+      "回到 ⚙ basic，按 PRG → OK → △/▽ 找到 F0-08 → OK 进 L3，把数值改成 35.00 后按 OK 保存；按两次 PRG 回主显。短按 MENU 到 ✎ changed 灯亮，按 PRG → OK 进 L2，列表里应出现 F0-08（此前改过的其它参数也会一起出现）。",
+      "在主显下按住 ⌂ MENU 键超过 600ms 再松开：右侧 ◀ 指示会从 5 位主显示区那一行切到 6 位辅显示区那一行；再长按一次切回。短按只切菜单，不会切显示区。",
+      "短按 MENU 到 ⚠ fault 灯亮，看 5 位主显从输出频率变成故障码；按 ◀/▶ 左右键逐条翻看 7 条教学故障码。按 ⊗ STOP 复位当前故障，再短按 MENU 回到 ⚙ basic，主显恢复输出频率。"
     ],
-    "expect": "basic 显示全部 24 个参数；user 固定显示五种控制的常用设定；changed 只列偏离默认值的码；fault 显示 6 条教学故障码。",
-    "watch": "辅显示区代码、菜单指示灯",
-    "trap": "长按必须超过 600ms，短按只切菜单。"
+    "expect": "basic 可见 24 个参数码；user 只有 7 项；changed 只列偏离默认值的参数（本实验至少 F0-08）；fault 主显显示故障码且可翻 7 条；长按 MENU 后右侧 ◀ 在 5 位主显与 6 位辅显之间切换。",
+    "watch": "四个菜单灯 ⚙/F2/✎/⚠、L2 参数码列表、主显 5 位、辅显 6 位、右侧 ◀ 当前区指示",
+    "trap": "短按 MENU 只切菜单并退回主显，长按要超过 600ms；F0-08 必须按 OK 保存，changed 才会收录。"
   },
   {
     "g": "A",
@@ -521,6 +504,7 @@ export const LABS: LabEntry[] = [
 export interface KeyGuideEntry { code: string; face: string; name: string; where: string; role: string }
 export interface ModeGuideEntry { mode: string; meaning: string; how: string }
 export interface MenuGuideEntry { level: string; reach: string; see: string; move: string }
+export interface AreaGuideEntry { area: string; where: string; see: string; switch: string }
 export const KEY_GUIDE: KeyGuideEntry[] = [
   {
     "code": "PRG",
@@ -534,7 +518,7 @@ export const KEY_GUIDE: KeyGuideEntry[] = [
     "face": "⌂",
     "name": "菜单键",
     "where": "键盘右侧竖长键",
-    "role": "短按切 basic/user/changed/fault 四种菜单；长按 600ms 切主/辅显示区"
+    "role": "短按切 basic/user/changed/fault 四种菜单；长按 600ms 切主/辅显示区，右侧 ◀ 指示当前区"
   },
   {
     "code": "OK",
@@ -623,5 +607,19 @@ export const MENU_GUIDE: MenuGuideEntry[] = [
     "reach": "L2 下按 OK",
     "see": "主显显示数值并有某一位闪烁，如 50.00",
     "move": "LEFT/RIGHT 选闪烁位，UP/DOWN 改数值，OK 保存退到 L2，PRG 退出不保存"
+  }
+];
+export const AREA_GUIDE: AreaGuideEntry[] = [
+  {
+    "area": "主显示区",
+    "where": "显示窗下方 5 位大数码",
+    "see": "待机显示输出频率 U0-00；L1 显示参数组；L2 显示参数码；L3 显示正在编辑的数值",
+    "switch": "长按 MENU 后右侧 ◀ 亮在这一行"
+  },
+  {
+    "area": "辅显示区",
+    "where": "显示窗上方 6 位小数码",
+    "see": "待机显示预置频率 F0-08；L3 显示当前参数码",
+    "switch": "再长按 MENU 后右侧 ◀ 亮在这一行"
   }
 ];

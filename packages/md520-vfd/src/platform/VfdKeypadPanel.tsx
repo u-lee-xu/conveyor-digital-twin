@@ -265,6 +265,12 @@ export function VfdKeypadPanel() {
   const ai2Unit = ai2Mode === 'current' ? MD520_AI.AI2.currentUnit : MD520_AI.AI2.unit;
   const silk = (on: boolean): CSSProperties => ({ fontSize: 9, fontWeight: 700, letterSpacing: 0.5,
     color: on ? C.ledOn : C.inkSoft });
+  // 长按 MENU 切换主/辅显示区时，让对应行右侧的 ◀ 亮起来，实验2 才能观察当前区
+  const areaMark = (area: 'main' | 'aux'): CSSProperties => ({
+    fontSize: 9,
+    fontWeight: keypad.area === area ? 700 : 400,
+    color: keypad.area === area ? C.ledOn : C.inkSoft,
+  });
 
   return (
     <div
@@ -339,14 +345,14 @@ export function VfdKeypadPanel() {
             <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 3,
               paddingRight: 2 }}>
               <SevenSegment chars={auxChars} dotIndex={auxDotIndex} blinkIndex={null} aux />
-              <span style={{ fontSize: 9, color: C.inkSoft }}>◀</span>
+              <span data-dt-vfd-area-mark="aux" title="辅显示区当前区指示" style={areaMark('aux')}>◀</span>
             </div>
 
             {/* 5 位主显示 */}
             <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 3,
               paddingRight: 2 }}>
               <SevenSegment chars={display.main} dotIndex={dotIndex} blinkIndex={display.blinkDigit} />
-              <span style={{ fontSize: 9, color: C.inkSoft }}>◀</span>
+              <span data-dt-vfd-area-mark="main" title="主显示区当前区指示" style={areaMark('main')}>◀</span>
             </div>
 
             {/* 单位灯丝印 + 方框指示灯 */}

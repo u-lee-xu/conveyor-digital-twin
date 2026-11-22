@@ -32,7 +32,7 @@ const esc = (s) => String(s)
  */
 const KEY_GUIDE = [
   { code: 'PRG', face: '↩', name: '编程/返回键', where: '键盘左侧竖长键', role: '进一级菜单；编辑时放弃修改并退回上一级' },
-  { code: 'MENU', face: '⌂', name: '菜单键', where: '键盘右侧竖长键', role: '短按切 basic/user/changed/fault 四种菜单；长按 600ms 切主/辅显示区' },
+  { code: 'MENU', face: '⌂', name: '菜单键', where: '键盘右侧竖长键', role: '短按切 basic/user/changed/fault 四种菜单；长按 600ms 切主/辅显示区，右侧 ◀ 指示当前区' },
   { code: 'OK', face: 'OK', name: '确认键', where: '导航环中央圆键', role: '逐级进入菜单、进入编辑态、保存设定值' },
   { code: 'UP', face: '△', name: '递增键', where: '导航环上瓣', role: '切参数组/参数；编辑时增大闪烁位数值' },
   { code: 'DOWN', face: '▽', name: '递减键', where: '导航环下瓣', role: '切参数组/参数；编辑时减小闪烁位数值' },
@@ -58,26 +58,38 @@ const MENU_GUIDE = [
   { level: 'L3 设定值', reach: 'L2 下按 OK', see: '主显显示数值并有某一位闪烁，如 50.00', move: 'LEFT/RIGHT 选闪烁位，UP/DOWN 改数值，OK 保存退到 L2，PRG 退出不保存' },
 ];
 
+/** 主/辅显示区：长按 MENU 切换，右侧 ◀ 指示当前区，实验2 要据此观察 */
+const AREA_GUIDE = [
+  { area: '主显示区', where: '显示窗下方 5 位大数码', see: '待机显示输出频率 U0-00；L1 显示参数组；L2 显示参数码；L3 显示正在编辑的数值', switch: '长按 MENU 后右侧 ◀ 亮在这一行' },
+  { area: '辅显示区', where: '显示窗上方 6 位小数码', see: '待机显示预置频率 F0-08；L3 显示当前参数码', switch: '再长按 MENU 后右侧 ◀ 亮在这一行' },
+];
+
 /** 每个实验：目的 / 步骤 / 预期现象（带具体数值）/ 观察窗口 / 易错点 */
 const LABS = [
   // A 面板与菜单
   { g: 'A', n: 1, name: '三级菜单读写参数', mode: '手动',
     goal: '学会用面板找到并修改一个参数。三级菜单就是 L1 参数组 → L2 参数码 → L3 设定值三层，进一层按 OK、退一层按 PRG。',
-    steps: ['① 在设备列表点「MD520 变频器」卡片进入场景。② 看左侧面板「运行模式」下的两个按钮：🎮 手动、🔌 仿真。③ 点蓝色的 🎮 手动按钮（进来时它已默认选中；若亮着的是橙色仿真，就点一下手动切换）。本实验到此为止不用连 PLC、不用点连接面板，直接操作下面第 2 步的键盘即可。',
+    steps: ['点击蓝色的 🎮 手动按钮，切换到手动控制页面。（进来时它已默认选中；若亮着的是橙色仿真，就点一下手动切换）',
       `面板左上那颗印着 ↩ 的键就是 PRG 键（鼠标悬停显示「PRG ↩ · 编程/返回键」）。按它进 L1，用 △ 递增键切到 F0 组，按中央 OK 进 L2，用 △ 选到 ${'`F0-08`'}，再按 OK 进 L3。`,
       `L3 主显是 ${D['F0-08']}.00 且有一位在闪：◀▶ 左右键选闪烁位，△▽ 上下键把预置频率改成 30.00Hz。`,
       '按 OK 再进 L3，把 30.00 改成 35.00 后按 PRG 退出不保存；再按 OK 进 L3 看数值——还是 30.00 就说明没保存。',
       '再改成 40.00 并按 OK 保存，看主显变成 40.00 且跳到下一个参数码。'],
-    // 可判定的步骤给规则（与 steps 等长，null = 观察类/无法判定的手动勾）；只读 store 真值，不写不广播
-    auto: [null, { kind: 'level', value: 3 }, { kind: 'param', code: 'F0-08', value: 30 }, null, null],
     expect: '改成 35.00 后按 PRG 退出不保存，再进 L3 显示的仍是 30.00；改成 40.00 按 OK 保存后主显 40.00 并跳到下一个参数。参数标「停机更改」时运行中改不了。',
     watch: '主/辅显示区、闪烁位、状态行 L1/L2/L3',
     trap: '闪烁位用 ◀▶ 左右键、数值用 △▽ 上下键；右侧印 ⌂ 的 MENU 键是切四种菜单，不是返回键，别按它退出。' },
   { g: 'A', n: 2, name: '四种菜单与主辅显示区', mode: '手动',
-    goal: '区分 basic / user / changed / fault 四种菜单，掌握菜单键点按与长按。',
-    steps: ['点按菜单键循环四种菜单，观察 basic 与 user 的参数条数。', '先改几个参数，再切到 changed，确认只列出改过出厂值的参数。', '长按菜单键 600ms 切主/辅显示区；切到 fault 看故障列表。'],
-    expect: `basic 显示全部 ${Object.keys(D).length} 个参数；user 固定显示五种控制的常用设定；changed 只列偏离默认值的码；fault 显示 6 条教学故障码。`,
-    watch: '辅显示区代码、菜单指示灯', trap: '长按必须超过 600ms，短按只切菜单。' },
+    goal: '看清四种菜单怎么切、每个菜单下能看到什么，并用长按 MENU 找到主/辅显示区的当前区指示。',
+    steps: [
+      '先看显示窗下方四个菜单灯：初始亮 ⚙ basic。短按右侧印 ⌂ 的 MENU 键一次，亮灯变成 F2 user；继续短按依次看 ✎ changed、⚠ fault，再按一次回到 ⚙ basic。',
+      '在 ⚙ basic 下按 ↩ PRG 进 L1（主显显示组字母），按 OK 进 L2（主显显示参数码），用 △/▽ 翻当前组；按 PRG 回 L1、△ 切下一组、再按 OK 进 L2，依次看 F0、F4、FC、FD、U0，共 24 个参数码。看完按两次 PRG 回主显。',
+      '短按 MENU 到 F2 user 灯亮，按 PRG → OK 进 L2，用 △/▽ 翻看：只出现 F0-02、F0-03、F0-08、F0-17、F0-18、F4-11、FD-02 这 7 项。按两次 PRG 回主显。',
+      '回到 ⚙ basic，按 PRG → OK → △/▽ 找到 F0-08 → OK 进 L3，把数值改成 35.00 后按 OK 保存；按两次 PRG 回主显。短按 MENU 到 ✎ changed 灯亮，按 PRG → OK 进 L2，列表里应出现 F0-08（此前改过的其它参数也会一起出现）。',
+      '在主显下按住 ⌂ MENU 键超过 600ms 再松开：右侧 ◀ 指示会从 5 位主显示区那一行切到 6 位辅显示区那一行；再长按一次切回。短按只切菜单，不会切显示区。',
+      '短按 MENU 到 ⚠ fault 灯亮，看 5 位主显从输出频率变成故障码；按 ◀/▶ 左右键逐条翻看 7 条教学故障码。按 ⊗ STOP 复位当前故障，再短按 MENU 回到 ⚙ basic，主显恢复输出频率。',
+    ],
+    expect: `basic 可见 ${Object.keys(D).length} 个参数码；user 只有 7 项；changed 只列偏离默认值的参数（本实验至少 F0-08）；fault 主显显示故障码且可翻 7 条；长按 MENU 后右侧 ◀ 在 5 位主显与 6 位辅显之间切换。`,
+    watch: '四个菜单灯 ⚙/F2/✎/⚠、L2 参数码列表、主显 5 位、辅显 6 位、右侧 ◀ 当前区指示',
+    trap: '短按 MENU 只切菜单并退回主显，长按要超过 600ms；F0-08 必须按 OK 保存，changed 才会收录。' },
   { g: 'A', n: 3, name: '面板 RUN/STOP 与预置频率', mode: '手动',
     goal: '理解面板命令源与加减速斜坡，建立频率与 3D 转速的对应关系。',
     steps: [`确认 ${'`F0-02=0`'}（操作面板）、${'`F0-03=0`'}（数字设定）、${'`F0-08`'} = ${D['F0-08']}Hz、${'`F0-17`'} = ${D['F0-17']}s。`, '按 RUN，每 1 秒记录一次输出频率；到稳态后按 STOP。', `把 ${'`F0-17`'} 改成 2s，复位后重做一次。`],
@@ -242,6 +254,7 @@ const quickRows = LABS.map((l) => `<tr><td class="num">${l.n}</td><td><a href="#
 const keyRows = KEY_GUIDE.map((k) => `<tr><td><code>${esc(k.code)}</code></td><td style="text-align:center;font-size:15px">${esc(k.face)}</td><td>${esc(k.name)}</td><td>${esc(k.where)}</td><td>${esc(k.role)}</td></tr>`).join('\n');
 const modeRows = MODE_GUIDE.map((m) => `<tr><td><b>${esc(m.mode)}</b></td><td>${esc(m.meaning)}</td><td>${esc(m.how)}</td></tr>`).join('\n');
 const menuRows = MENU_GUIDE.map((m) => `<tr><td><b>${esc(m.level)}</b></td><td>${esc(m.reach)}</td><td>${esc(m.see)}</td><td>${esc(m.move)}</td></tr>`).join('\n');
+const areaRows = AREA_GUIDE.map((a) => `<tr><td><b>${esc(a.area)}</b></td><td>${esc(a.where)}</td><td>${esc(a.see)}</td><td>${esc(a.switch)}</td></tr>`).join('\n');
 
 const sections = Object.keys(GROUPS).map((g) => {
   const cards = LABS.filter((l) => l.g === g).map((l) => `<article id="lab${l.n}" style="background:#fff;border:1px solid var(--line);border-left:4px solid ${GROUP_COLOR[g]};border-radius:10px;padding:16px 20px;margin-bottom:14px">
@@ -292,7 +305,7 @@ footer{color:var(--soft);font-size:12px;text-align:center;margin-top:26px}
 <nav><a href="#start">开始之前</a>${Object.keys(GROUPS).map((g) => `<a href="#grp${g}">${g} ${GROUPS[g]}</a>`).join('')}</nav>
 <section id="start">
 <h2>开始之前：先认清面板和模式</h2>
-<p>实验步骤里写的 <code>PRG</code> / <code>OK</code> 是按键代号，面板键帽上印的却是符号（比如 <code>PRG</code> 键印的是 ↩）。把鼠标移到按键上，悬停提示会同时显示代号、符号和中文名，例如「PRG ↩ · 编程/返回键」。下面三张表先看一遍，后面 30 个实验就能对上号。</p>
+<p>实验步骤里写的 <code>PRG</code> / <code>OK</code> 是按键代号，面板键帽上印的却是符号（比如 <code>PRG</code> 键印的是 ↩）。把鼠标移到按键上，悬停提示会同时显示代号、符号和中文名，例如「PRG ↩ · 编程/返回键」。下面四张表先看一遍，后面 30 个实验就能对上号。</p>
 <h3>1　两种运行模式：实验里的「手动 / 仿真」是什么意思</h3>
 <table><tr><th>模式</th><th>是什么</th><th>怎么进入</th></tr>${modeRows}</table>
 <h3>2　面板 10 键对照：代号 ↔ 键帽 ↔ 位置</h3>
@@ -300,6 +313,9 @@ footer{color:var(--soft);font-size:12px;text-align:center;margin-top:26px}
 <h3>3　三级菜单是什么：L1 组 → L2 参数 → L3 设定值</h3>
 <p>「三级菜单读写参数」不是在三级子菜单里翻来翻去，而是改一个参数的三个步骤：先选参数所在的组（L1），再选具体参数码（L2），最后改这个参数的数值（L3）。每层按 <code>OK</code> 进一层、按 <code>PRG</code> 退一层。</p>
 <table><tr><th>层级</th><th>怎么进</th><th>屏幕上看什么</th><th>能做什么</th></tr>${menuRows}</table>
+<h3>4　主显示区与辅显示区：长按 MENU 看哪一行右侧的 ◀ 亮</h3>
+<p>显示窗里有两行数码：下方 5 位大字是主显示区，上方 6 位小字是辅显示区。长按 <code>MENU</code> 超过 600ms，右侧的 ◀ 指示会在两行之间切换；短按 <code>MENU</code> 只切四种菜单，不切显示区。</p>
+<table><tr><th>显示区</th><th>位置</th><th>平时看什么</th><th>当前区指示</th></tr>${areaRows}</table>
 </section>
 <h2>实验速查表</h2>
 <table><tr><th>编号</th><th>实验名称</th><th>类别</th><th>所需模式</th></tr>${quickRows}</table>
@@ -325,11 +341,6 @@ fs.writeFileSync(OUT, html, 'utf8');
  */
 const tsPath = path.join(PKG, 'src/constants/labGuide.generated.ts');
 const generatedTs = `/* 由 docs/generate-lab-guide.cjs 自动生成，请勿手改；重跑脚本即同步 */
-export type AutoRule =
-  | { kind: 'level'; value: number }
-  | { kind: 'param'; code: string; value: number }
-  | { kind: 'running'; value: boolean }
-  | { kind: 'di'; key: string; value: boolean };
 export interface LabEntry {
   g: string;
   n: number;
@@ -337,7 +348,6 @@ export interface LabEntry {
   mode: string;
   goal: string;
   steps: string[];
-  auto?: (AutoRule | null)[];
   expect: string;
   watch: string;
   trap: string;
@@ -350,9 +360,11 @@ export const LABS: LabEntry[] = ${JSON.stringify(LABS, null, 2)};
 export interface KeyGuideEntry { code: string; face: string; name: string; where: string; role: string }
 export interface ModeGuideEntry { mode: string; meaning: string; how: string }
 export interface MenuGuideEntry { level: string; reach: string; see: string; move: string }
+export interface AreaGuideEntry { area: string; where: string; see: string; switch: string }
 export const KEY_GUIDE: KeyGuideEntry[] = ${JSON.stringify(KEY_GUIDE, null, 2)};
 export const MODE_GUIDE: ModeGuideEntry[] = ${JSON.stringify(MODE_GUIDE, null, 2)};
 export const MENU_GUIDE: MenuGuideEntry[] = ${JSON.stringify(MENU_GUIDE, null, 2)};
+export const AREA_GUIDE: AreaGuideEntry[] = ${JSON.stringify(AREA_GUIDE, null, 2)};
 `;
 fs.writeFileSync(tsPath, generatedTs, 'utf8');
 
