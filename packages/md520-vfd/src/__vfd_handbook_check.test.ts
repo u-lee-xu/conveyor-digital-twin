@@ -46,7 +46,8 @@ describe('MD520 教学手册（② 教学资料）', () => {
     const html = readFileSync(bookPath, 'utf8');
     for (let i = 1; i <= 12; i += 1) expect(html).toContain(`id="s${i}"`);
     for (const t of ['12 外部 PLC 的 DI/AI 端子控制', 'F0-02=1', 'F0-03=2',
-      'DI4', 'AI1', 'AI2', 'DI1~DI3', 'FC-00~FC-07', 'DT_PLC_HOSTS', 'npm run start:devlab']) {
+      'DI4', 'AI1', 'AI2', 'DI1~DI3', 'FC-00~FC-07', 'DT_PLC_HOSTS', 'npm run start:devlab',
+      '网关没有 AI2 写入字', '未标停机锁定']) {
       expect(html).toContain(t);
     }
     expect(html).toContain('<svg');
