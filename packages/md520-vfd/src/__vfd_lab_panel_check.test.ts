@@ -1,5 +1,5 @@
 /**
- * 场景内实验指导抽屉防回退自检：默认折叠、同源数据、观众零上行、打印版可访问。
+ * 场景内实验指导抽屉防回退自检：默认折叠、同源数据、只列步骤不做评判、打印版可访问。
  */
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   LABS, LAB_GROUPS, LAB_GROUP_ORDER, LAB_DEFAULTS,
-  KEY_GUIDE, MODE_GUIDE, MENU_GUIDE,
+  KEY_GUIDE, MODE_GUIDE, MENU_GUIDE, AREA_GUIDE,
 } from './constants/labGuide.generated';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -37,7 +37,7 @@ describe('场景内实验指导抽屉', () => {
     expect(panel).toContain('useState(false)');
     for (const token of [
       'data-dt-vfd-lab', 'data-dt-vfd-lab-open', 'data-dt-vfd-lab-current',
-      'data-dt-vfd-lab-progress', 'data-dt-vfd-lab-panel', 'data-dt-vfd-lab-toggle',
+      'data-dt-vfd-lab-panel', 'data-dt-vfd-lab-toggle',
       'data-dt-vfd-lab-select', 'data-dt-vfd-lab-search', 'data-dt-vfd-lab-step',
       'data-dt-vfd-lab-expect', 'data-dt-vfd-lab-next',
     ]) expect(panel).toContain(token);
@@ -58,75 +58,92 @@ describe('场景内实验指导抽屉', () => {
     expect(webHtml).toBe(docsHtml);
   });
 
-  it('新手按键对照与模式说明三处同源，实验1白话化', () => {
+  it('新手按键对照、模式说明与主辅显示区三处同源，实验1白话化', () => {
     expect(KEY_GUIDE).toHaveLength(10);
     expect(KEY_GUIDE.map((k) => k.code)).toEqual([
       'PRG', 'MENU', 'OK', 'UP', 'DOWN', 'LEFT', 'RIGHT', 'RUN', 'STOP', 'MF.K',
     ]);
     expect(KEY_GUIDE.find((k) => k.code === 'PRG')).toMatchObject({ face: '↩', name: '编程/返回键' });
+    expect(KEY_GUIDE.find((k) => k.code === 'MENU')?.role).toContain('右侧 ◀ 指示当前区');
     expect(MODE_GUIDE.map((m) => m.mode)).toEqual(['手动', '仿真']);
     expect(MENU_GUIDE).toHaveLength(3);
     expect(MENU_GUIDE.map((m) => m.level)).toEqual(['L1 参数组', 'L2 参数', 'L3 设定值']);
+    expect(AREA_GUIDE.map((a) => a.area)).toEqual(['主显示区', '辅显示区']);
     // 抽屉与打印版都带入门对照，数据来自同一份生成文件
-    expect(panel).toContain('KEY_GUIDE');
+    for (const token of ['KEY_GUIDE', 'MODE_GUIDE', 'MENU_GUIDE', 'AREA_GUIDE']) {
+      expect(panel).toContain(token);
+      expect(generated).toContain(`export const ${token}`);
+    }
     expect(panel).toContain('data-dt-vfd-lab-guide');
     expect(panel).toContain('PRG 是哪个键？按键对照');
     for (const f of [docsHtml, webHtml]) {
       expect(f).toContain('id="start"');
       expect(f).toContain('开始之前：先认清面板和模式');
+      expect(f).toContain('下面四张表先看一遍');
+      expect(f).toContain('主显示区与辅显示区');
       expect(f).toContain('PRG ↩ · 编程/返回键');
       expect(f).toContain('🎮 手动');
       expect(f).toContain('🔌 仿真');
     }
-    expect(LABS[0].steps[0]).toContain('MD520 变频器');
-    expect(LABS[0].steps[0]).toContain('🎮 手动');
+    expect(LABS[0].steps[0]).toContain('点击蓝色的 🎮 手动按钮');
+    expect(LABS[0].steps[0]).toContain('切换到手动控制页面');
     expect(LABS[0].steps[0]).toContain('已默认选中');
     expect(LABS[0].steps[1]).toContain('PRG');
     expect(LABS[0].trap).toContain('MENU');
   });
 
-  it('五段结构与步骤勾选、进度持久化齐全', () => {
+  it('五段结构与步骤列表齐全，不做完成评判', () => {
     expect(docsHtml).toContain('48.75');
     expect(panel).toContain('<b>目的</b>');
     expect(panel).toContain('<b>步骤</b>');
     expect(panel).toContain('<b>预期现象</b>');
     expect(panel).toContain('<b>观察窗口</b>');
     expect(panel).toContain('<b>易错点</b>');
+    expect(panel).toContain('lab.steps.map(');
     expect(panel).toContain('localStorage');
     expect(panel).toContain('打印版');
     expect(panel).toContain('/docs/MD520实验指导书.html');
   });
 
-  it('纯本地 UI：只读 store、不写不广播，观众零上行', () => {
-    // 混合勾选只读订阅真值做自动判定，但不调用任何 setter / 链路服务
-    expect(panel).toContain('useVfdStore((s) => s.keypad.level)');
-    expect(panel).toContain('isViewerRuntime()');
-    expect(panel).not.toContain('applyBroadcast');
-    expect(panel).not.toContain('modbusService');
-    expect(panel).not.toContain('exportSnapshot');
-    expect(panel).not.toContain('setParam(');
-    expect(panel).not.toContain('dispatchKey(');
-    // 求值器是纯函数，不 import 任何 store 或链路
-    const autoCheck = read('packages/md520-vfd/src/platform/labAutoCheck.ts');
-    expect(autoCheck).not.toContain("from '../stores/useVfdStore'");
-    expect(autoCheck).not.toContain('applyBroadcast');
-    expect(autoCheck).not.toContain('modbusService');
+  it('只列步骤：无勾选、无划线、无自动判定，观众零上行', () => {
+    for (const forbidden of [
+      'type="checkbox"', 'line-through', 'checked[', 'data-dt-vfd-lab-progress',
+      'data-dt-vfd-lab-auto', 'data-dt-vfd-lab-kind', '⚡自动', '✎手动',
+      'useVfdStore', 'labAutoCheck', 'useSyncExternalStore', '判定成功即锁存',
+    ]) expect(panel).not.toContain(forbidden);
+    for (const forbidden of ['applyBroadcast', 'modbusService', 'exportSnapshot', 'setParam(', 'dispatchKey(']) {
+      expect(panel).not.toContain(forbidden);
+    }
+    expect(generated).not.toContain('AutoRule');
+    expect(generated).not.toContain('"auto"');
+    expect(generator).not.toContain('auto: [');
+    expect(existsSync(join(root, 'packages/md520-vfd/src/platform/labAutoCheck.ts'))).toBe(false);
+    expect(existsSync(join(root, 'packages/md520-vfd/src/__vfd_lab_auto_check.test.ts'))).toBe(false);
   });
 
-  it('混合勾选：自动开关、自动步骤标记与规则同源', () => {
-    expect(panel).toContain('data-dt-vfd-lab-auto');
-    expect(panel).toContain('data-dt-vfd-lab-auto-step');
-    expect(panel).toContain('autoHits.includes(i)');
-    // 每步都有身份标记：⚡自动 / ✎手动，配图例，一眼区分
-    expect(panel).toContain('data-dt-vfd-lab-legend');
-    expect(panel).toContain('data-dt-vfd-lab-kind');
-    expect(panel).toContain('data-dt-vfd-lab-kind-badge');
-    expect(panel).toContain('⚡自动</span> 做到就自动打勾');
-    expect(panel).toContain('isAutoStep ? \'⚡自动\' : \'✎手动\'');
-    expect(panel).toContain('disabled={isAutoStep && autoActive}');
-    expect(generated).toContain('export type AutoRule');
-    expect(LABS[0].auto).toHaveLength(5);
-    expect(LABS[0].steps).toHaveLength(5);
-    expect(LABS.find((l) => l.n === 2)?.auto).toBeUndefined();
+  it('实验2写清动作与观察点：四种菜单、参数条数、长按显示区、故障翻页', () => {
+    const lab2 = LABS.find((l) => l.n === 2);
+    expect(lab2?.name).toBe('四种菜单与主辅显示区');
+    expect(lab2?.steps).toHaveLength(6);
+    const steps = lab2?.steps.join('\n') ?? '';
+    expect(steps).toContain('⚙ basic');
+    expect(steps).toContain('F2 user');
+    expect(steps).toContain('✎ changed');
+    expect(steps).toContain('⚠ fault');
+    expect(steps).toContain('F0、F4、FC、FD、U0');
+    expect(steps).toContain('这 7 项');
+    expect(steps).toContain('35.00');
+    expect(steps).toContain('超过 600ms');
+    expect(steps).toContain('◀ 指示');
+    expect(steps).toContain('7 条教学故障码');
+    expect(lab2?.expect).toContain('24 个参数码');
+    expect(lab2?.expect).toContain('右侧 ◀ 在 5 位主显与 6 位辅显之间切换');
+    expect(lab2?.watch).toContain('右侧 ◀ 当前区指示');
+    expect(lab2?.trap).toContain('F0-08 必须按 OK 保存');
+    for (const f of [docsHtml, webHtml]) {
+      expect(f).toContain('初始亮 ⚙ basic');
+      expect(f).toContain('超过 600ms');
+      expect(f).toContain('7 条教学故障码');
+    }
   });
 });

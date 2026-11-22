@@ -493,6 +493,10 @@ describe('接线防回退：面板 / 链路 / 地址表 / 网关单字', () => {
     expect(panel).toContain('onPointerUp={menuUp}');
     expect(panel).toContain("press('MENU_LONG')");
     expect(panel).toContain('data-dt-vfd-area={keypad.area}');
+    // 长按 MENU 后当前区右侧 ◀ 亮起，实验2 才有可观察现象
+    expect(panel).toContain('data-dt-vfd-area-mark="main"');
+    expect(panel).toContain('data-dt-vfd-area-mark="aux"');
+    expect(panel).toContain('keypad.area === area ? C.ledOn : C.inkSoft');
   });
 
   it('地址表、数值通道与单字网关分支齐全', () => {
