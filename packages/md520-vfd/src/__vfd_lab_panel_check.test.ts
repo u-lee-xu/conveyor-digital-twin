@@ -124,7 +124,7 @@ describe('场景内实验指导抽屉', () => {
   it('实验2写清动作与观察点：四种菜单、参数条数、长按显示区、故障翻页', () => {
     const lab2 = LABS.find((l) => l.n === 2);
     expect(lab2?.name).toBe('四种菜单与主辅显示区');
-    expect(lab2?.steps).toHaveLength(6);
+    expect(lab2?.steps).toHaveLength(9);
     const steps = lab2?.steps.join('\n') ?? '';
     expect(steps).toContain('⚙ basic');
     expect(steps).toContain('F2 user');
@@ -132,16 +132,29 @@ describe('场景内实验指导抽屉', () => {
     expect(steps).toContain('⚠ fault');
     expect(steps).toContain('F0、F4、FC、FD、U0');
     expect(steps).toContain('这 7 项');
-    expect(steps).toContain('35.00');
+    expect(steps).toContain('按 △ 两次，主显变成 F0-08');
+    expect(steps).toContain('进 L3 时闪的是最右百分位');
+    expect(steps).toContain('按 ◀ 三次把闪烁位移到十位');
+    expect(steps).toContain('按 ▽ 两次让十位从 5 变 3');
+    expect(steps).toContain('按 ▶ 一次移到个位');
+    expect(steps).toContain('按 △ 五次让个位从 0 变 5');
+    expect(steps).toContain('自动跳到下一个参数 F0-10');
+    expect(steps).toContain('短按 MENU 两次');
+    expect(steps).toContain('当前值 ≠ 出厂默认值');
     expect(steps).toContain('超过 600ms');
     expect(steps).toContain('◀ 指示');
     expect(steps).toContain('7 条教学故障码');
     expect(lab2?.expect).toContain('24 个参数码');
+    expect(lab2?.expect).toContain('F0-08 按 OK 保存后主显跳到 F0-10');
     expect(lab2?.expect).toContain('右侧 ◀ 在 5 位主显与 6 位辅显之间切换');
     expect(lab2?.watch).toContain('右侧 ◀ 当前区指示');
     expect(lab2?.trap).toContain('F0-08 必须按 OK 保存');
     for (const f of [docsHtml, webHtml]) {
       expect(f).toContain('初始亮 ⚙ basic');
+      expect(f).toContain('按 △ 两次，主显变成 F0-08');
+      expect(f).toContain('按 ◀ 三次把闪烁位移到十位');
+      expect(f).toContain('自动跳到下一个参数 F0-10');
+      expect(f).toContain('当前值 ≠ 出厂默认值');
       expect(f).toContain('超过 600ms');
       expect(f).toContain('7 条教学故障码');
     }
