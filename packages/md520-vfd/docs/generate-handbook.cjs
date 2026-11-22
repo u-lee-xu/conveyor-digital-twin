@@ -284,12 +284,12 @@ ${terminalSvg}
 <table><tr><th>控制方式</th><th>参数设定</th><th>外部 PLC 侧</th></tr>
 <tr><td>通信控制</td><td><code>F0-02=2</code>、<code>F0-03=9</code></td><td>Modbus TCP / S7 / 三菱写 2000H、7310H、1000H，读 3000H、1001H、1009H</td></tr>
 <tr><td>端子运行</td><td><code>F0-02=1</code></td><td>数字量输出接 DI1 正转 / DI2 反转（出厂默认），角色由 F4-00~F4-04 决定，F4-11 选命令方式</td></tr>
-<tr><td>模拟量给定</td><td><code>F0-03=2</code> 或 <code>3</code></td><td>模拟量输出接 AI1（-10~10V）或 AI2（0~10V / 0~20mA），100AH 数值镜像</td></tr>
+<tr><td>模拟量给定</td><td><code>F0-03=2</code> 或 <code>3</code></td><td>AI1（-10~10V）由 100AH 写入并镜像；AI2（0~10V / 0~20mA）仅面板滑块，网关没有 AI2 写入字</td></tr>
 <tr><td>多段速</td><td><code>F0-03=6</code></td><td>把 DI1~DI3 配成功能 12/13/14（或任意 DI 配成 12~15）后组合选段，FC-00~FC-07 是相对 F0-10 的百分比</td></tr></table>
 <h3>接线与调试</h3>
 <ul>
 <li>端子接线见第 6 章控制回路图：DI1~DI5、AI1/AI2、AO1、DO1/FM、485+/485-、STO1。</li>
-<li>切换 F0-02 / F0-03 前先停机，这两个参数属「停机更改」。</li>
+<li>切换 F0-02 / F0-03 前建议先停机便于观察；这两个参数未标停机锁定，运行中也能改。</li>
 <li>两线式1 下正转 / 反转两路同时有效或同时断开均为停机，属禁止态。</li>
 <li>现场 IP 在连接面板按实际网络填写；接实体 PLC 需在 <code>DT_PLC_HOSTS</code> 显式放行。</li>
 </ul>
