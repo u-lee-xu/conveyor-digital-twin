@@ -73,7 +73,10 @@ export function VfdLabGuide() {
       data-dt-vfd-lab
       data-dt-vfd-lab-open={open ? '1' : '0'}
       data-dt-vfd-lab-current={lab.n}
-      style={{ position: 'absolute', top: 12, right: 12, zIndex: 30, fontSize: 12 }}
+      style={{
+        position: 'absolute', top: 12, right: 12, bottom: 12, zIndex: 30, fontSize: 12,
+        display: 'flex', flexDirection: 'column', alignItems: 'flex-end', pointerEvents: 'none',
+      }}
     >
       {!open ? (
         <button
@@ -84,7 +87,7 @@ export function VfdLabGuide() {
           style={{
             padding: '8px 12px', borderRadius: 10, cursor: 'pointer',
             background: 'rgba(30,41,59,.95)', border: '1px solid rgba(100,116,139,.5)',
-            color: '#e2e8f0', boxShadow: '0 4px 14px rgba(0,0,0,.28)',
+            color: '#e2e8f0', boxShadow: '0 4px 14px rgba(0,0,0,.28)', pointerEvents: 'auto',
           }}
         >
           实验指导 · {LABS.length} 项
@@ -95,12 +98,13 @@ export function VfdLabGuide() {
           style={{
             ...card,
             width: 'min(360px, calc(100vw - 24px))',
-            maxHeight: 'calc(100% - 24px)',
+            maxHeight: '100%',
             display: 'flex', flexDirection: 'column', overflow: 'hidden',
+            pointerEvents: 'auto',
             boxShadow: '0 12px 34px rgba(0,0,0,.42)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderBottom: '1px solid rgba(100,116,139,.35)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderBottom: '1px solid rgba(100,116,139,.35)', flexShrink: 0 }}>
             <b style={{ fontSize: 13 }}>实验指导</b>
             <span style={{ color: '#94a3b8' }}>{lab.n} / {LABS.length}</span>
             <button
@@ -114,7 +118,7 @@ export function VfdLabGuide() {
             </button>
           </div>
 
-          <div style={{ padding: '10px 12px', borderBottom: '1px solid rgba(100,116,139,.35)', display: 'flex', flexDirection: 'column', gap: 7 }}>
+          <div style={{ padding: '10px 12px', borderBottom: '1px solid rgba(100,116,139,.35)', display: 'flex', flexDirection: 'column', gap: 7, flexShrink: 0 }}>
             <select
               aria-label="选择实验"
               data-dt-vfd-lab-select
@@ -167,7 +171,7 @@ export function VfdLabGuide() {
             )}
           </div>
 
-          <div style={{ padding: '8px 12px', borderBottom: '1px solid rgba(100,116,139,.35)' }}>
+          <div style={{ padding: '8px 12px', borderBottom: '1px solid rgba(100,116,139,.35)', flexShrink: 0 }}>
             <button
               type="button"
               aria-label="面板按键对照"
@@ -205,12 +209,17 @@ export function VfdLabGuide() {
             )}
           </div>
 
-          <div data-dt-vfd-lab-card style={{ flex: 1, overflowY: 'auto', padding: '10px 12px', lineHeight: 1.65 }}>
+          <div data-dt-vfd-lab-card style={{ flex: 1, minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', padding: '10px 12px', lineHeight: 1.65 }}>
             <div style={{ marginBottom: 8 }}>
               <span style={{ display: 'inline-block', padding: '1px 7px', borderRadius: 10, marginRight: 6, color: '#fff', background: LAB_GROUP_COLOR[lab.g] }}>
                 {lab.g} {LAB_GROUPS[lab.g]}
               </span>
               <span style={{ color: '#94a3b8' }}>{lab.mode}</span>
+              {lab.pre.length > 0 && (
+                <div style={{ marginTop: 2, color: '#94a3b8', fontSize: 10 }}>
+                  前置：{lab.pre.map((n) => `实验 ${n} ${LABS.find((x) => x.n === n)?.name ?? ''}`).join('、')}
+                </div>
+              )}
               <div style={{ fontSize: 13, fontWeight: 600, marginTop: 5 }}>实验 {lab.n} {lab.name}</div>
             </div>
 
@@ -237,7 +246,7 @@ export function VfdLabGuide() {
             <p style={{ margin: '6px 0', color: '#fcd34d' }}><b>易错点</b> {richText(lab.trap)}</p>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '9px 12px', borderTop: '1px solid rgba(100,116,139,.35)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '9px 12px', borderTop: '1px solid rgba(100,116,139,.35)', flexShrink: 0 }}>
             <button type="button" aria-label="上一个实验" onClick={() => goTo(lab.n - 1)} disabled={lab.n <= 1}
               style={{ padding: '3px 8px', borderRadius: 6, cursor: 'pointer', background: 'rgba(71,85,105,.5)', border: '1px solid rgba(100,116,139,.5)', color: '#e2e8f0' }}>上一项</button>
             <button type="button" aria-label="下一个实验" data-dt-vfd-lab-next onClick={() => goTo(lab.n + 1)} disabled={lab.n >= LABS.length}

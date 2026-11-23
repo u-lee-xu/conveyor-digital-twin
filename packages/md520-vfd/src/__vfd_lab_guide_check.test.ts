@@ -42,7 +42,7 @@ describe('MD520 实验指导书', () => {
     for (const t of [
       '2.5Hz', '1 秒爬升 5Hz', '48.75', '37.50',
       '改成 10% → 5Hz', '0b01101=13', '9.00A', '3.70kW', '5.18A',
-      '?debug=1', '双断或双合停机',
+      '?debug=1', '双断/双合停机', '双合是正常反转',
     ]) expect(html).toContain(t);
   });
 
@@ -56,6 +56,26 @@ describe('MD520 实验指导书', () => {
       'Y0~Y4', 'D1000~D1014', 'Modbus TCP :502', 'F0-02=2', 'F0-03=9',
       'DI1', 'DI2', 'AI1', 'DI1~DI3', 'npm run start:devlab', '教学交付不启动任何内置虚拟 PLC',
     ]) expect(html).toContain(t);
+  });
+
+  it('速查表标出前置实验，相近实验不重复', () => {
+    const html = readFileSync(guidePath, 'utf8');
+    const gen = readFileSync(genPath, 'utf8');
+    expect(html).toContain('<th>前置实验</th>');
+    expect(html).toContain('按编号从小到大即可顺着做');
+    expect(gen).toContain('const PRE');
+    expect(gen).toContain('<b>前置</b>');
+    expect(gen).toContain('pre: number[]');
+    const rows = html.match(/<tr><td class="num">\d+<\/td>.*?<\/tr>/g) ?? [];
+    expect(rows).toHaveLength(30);
+    // 实验1无前置用 — 占位，其余每行至少列出一个具体实验
+    expect(rows[0]).toContain('<td>—</td>');
+    expect(rows.slice(1).every((r) => /<td>\d+ /.test(r))).toBe(true);
+    for (const t of [
+      '端子点动：FJOG / RJOG', '两线式2：PLC 运行端子与方向端子',
+      'PLC 写 DI 位组合选段', '双合是正常反转', '0b00110=6',
+    ]) expect(html).toContain(t);
+    expect(html).not.toContain('三协议对照与通信 / 端子切换');
   });
 
   it('参数默认值从源码读取，指导书与手册互相引用', () => {

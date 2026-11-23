@@ -167,11 +167,11 @@ const LABS = [
     steps: ['F0-02=0，RUN 到有输出，把 F0-17 / F0-18 改小到 2s；场景 URL 末尾加 ?debug=1 再刷新，让 __dtVfdDrive 可用。', '按 MF.K，立刻看面板 FWD/REV 丝印互换；?debug=1 下看 __dtVfdDrive：targetDirection 变 -1、direction 仍是 1、reversing=true。', '连续看 hz 下降，等归零后 direction 才翻转；比较相邻两次采样的 fanAngle 增量由负变正、beltPhase 增量由正变负，不看绝对数值。'],
     expect: '换向期间仍按原方向减速；归零后才翻转并反向加速；面板丝印指令下达即互换，3D 用的是实际输出方向。',
     watch: 'FWD/REV 丝印、3D 转向、?debug=1 下的 __dtVfdDrive.direction / targetDirection / reversing / hz', trap: '面板丝印显示目标方向，3D 用实际输出方向 runDirection；别在减速阶段就断言反向。' },
-  { g: 'C', n: 17, name: '正反转切换：减速到零再反向加速', mode: '手动',
-    goal: '验证换向不是瞬间反转，而是先按 F0-18 减速到 0、翻转输出方向、再按 F0-17 反向加速。',
-    steps: ['F0-02=0，RUN 到有输出（建议先把 F0-18 / F0-17 改小到 2s 缩短等待）。', '按 MF.K，立刻看 __dtVfdDrive：targetDirection 变 -1、direction 仍是 1、reversing=true、hz 持续下降。', '连续采样直到 hz 归零、direction 翻成 -1，再看 hz 反向上升；随后间隔 0.5 秒采两次 fanAngle / beltPhase。'],
-    expect: '换向期间电机仍按原方向转、只是越来越慢；频率归零后 direction 才由 1 变 -1 并反向加速；比较相邻两次采样的 fanAngle / beltPhase 增量方向，不写死绝对数值；FWD/REV 丝印指令下达即互换。',
-    watch: 'FWD/REV 灯、3D 风扇/皮带转向、?debug=1 下的 __dtVfdDrive.direction / hz / fanAngle / beltPhase', trap: '别在减速阶段就断言反向：那时 direction 还是 1；面板丝印显示的是目标方向，3D 用的是实际输出方向 runDirection。' },
+  { g: 'C', n: 17, name: '端子点动：FJOG / RJOG', mode: '手动 + 仿真',
+    goal: '学会把 DI 配成功能 4/5，用点动命令让输出频率被限制在 5Hz 以内。',
+    steps: ['停机后进 L2：F0-02=1，把 F4-00 改成 4（正转点动）、F4-01 改成 5（反转点动），OK 保存、两次 PRG 回主显。悬停 DI1/DI2，title 应显示「正转点动」「反转点动」。', '合住 DI1 不放，看 FWD 亮、主显上升但最多约 5Hz；松开 DI1，看主显按 F0-18 降回 0。', '改合住 DI2 不放，看 REV 亮、主显同样被限制在 5Hz；松开停机。'],
+    expect: '点动命令优先于普通正反转；FJOG/RJOG 的目标频率取 min(5Hz, 当前目标频率)，松开即按 F0-18 减速停机。',
+    watch: 'DI1/DI2 按钮 title、FWD/REV 丝印、主显输出频率、3D 风扇低速转动', trap: '点动靠电平保持，松开就停；F0-02=1 时不要按面板 RUN，运行命令来自 DI。' },
   { g: 'C', n: 18, name: 'DO 状态、故障与只读监视量', mode: '手动 + 仿真',
     goal: '读懂 DO1/FM/RELAY、3000H 状态与输出电流/功率监视量。',
     steps: ['RUN 到稳态，看 DO1（运行中）、FM（频率到达）亮，RELAY 灭。', '面板没有故障注入按钮；由程序/自检写入 faultCode 后，看 RELAY 与 3000H=5，再用 ⊗ STOP 或 2000H=7 复位。', '观察满载监视量；改变目标频率，看电流/功率随输出频率变化。'],
@@ -199,28 +199,34 @@ const LABS = [
     steps: ['连接预设选三菱，把「连接目标」切到「实体 FX3U / FX5U · M 区」。', '对照地址浮框，确认输入/输出列都变成 M100~/M130~ 风格，本设备用 M130~M134 / M140~M142。'],
     expect: '同一段速程序在实物档下点位自动换成 M 区；FX3U（GX Works2）与 FX5U（GX Works3）各需一套工程。',
     watch: '连接目标下拉、地址对照表', trap: '真实 PLC 的 X 会被 END 后物理 I/O 刷新覆盖、Y 被程序输出刷新覆盖，上位机写 X/Y 无效。' },
-  { g: 'D', n: 23, name: '三协议对照与通信 / 端子切换', mode: '仿真',
-    goal: '同一控制逻辑换三种外部 PLC，并切换通信给定与 DI/AI 端子给定。',
-    steps: ['用同一段速逻辑分别跑 Modbus TCP / S7 / 三菱，记录各自点位。', '把 F0-02 从 2（通信）改到 1（端子）、F0-03 从 9 改到 2（AI1），观察给定来源切换。'],
-    expect: '三种协议下变频器行为一致；切到端子给定后通信控制字不再抢运行权，频率由 AI1 电压决定。',
-    watch: '三协议地址表、F0-02 / F0-03 当前值、主显输出频率', trap: '切换给定源前先停机便于观察；F0-02 / F0-03 未标停机锁定，运行中也能改。' },
+  { g: 'D', n: 23, name: '三协议点位对照', mode: '仿真',
+    goal: '同一段速逻辑分别接三种外部 PLC，只对照点位写法，不重复切换给定源（切换见实验 27）。',
+    steps: [ '保持 F0-02=2、F0-03=9，用同一段速逻辑分别跑 Modbus TCP / S7 / 三菱：写运行命令、频率给定，读状态字与 DI 位字。',
+      '把三种协议的地址填进同一张对照表：DI 输入 coils 130~134 / M130.0~M134.0 / Y0~Y4，DO 回读 140~142 / M140.0~M142.0 / X0~X2，数值字 1000H / MW1000 / D1000 起。',
+      '逐一核对主显输出频率与 3D 转速；三种协议下行为应一致，差异只在 PLC 侧点位。' ],
+    expect: '三种协议下变频器行为一致：同一控制字得到同一频率、同一 DO 回读；差异只在地址写法。给定源切换是实验 27 的内容，本实验不重复。',
+    watch: '三协议地址浮框、1008H / 3000H 回读、主显输出频率', trap: '实物档 X/Y 会被物理 I/O 刷新覆盖，用 M 区；博途要启用 PUT/GET，三菱要配逻辑站号。' },
 
   // E 外部 PLC 的 DI/AI 端子控制
-  { g: 'E', n: 24, name: '端子运行指令 DI1 / DI2', mode: '仿真',
-    goal: '掌握 F0-02=1 时由外部 PLC 数字量输出决定运行与方向。',
-    steps: ['设 F0-02=1（端子运行指令），连接外部 PLC 仿真软件或实物 PLC。', 'PLC 数字量输出接 DI1（正转）与 DI2（反转），依次置位观察。', '对照 1008H DI 位字与面板 RUN / FWD / REV。'],
-    expect: 'DI1=1 且 DI2=0 时正转加速；DI2=1 且 DI1=0 时反转；双断或双合停机。功能码可改，端子角色不固定。',
-    watch: '1008H DI 位字、FWD/REV 丝印、3D 风扇转速', trap: '两路方向信号同时得电属禁止态，不要当成反转指令。' },
+  { g: 'E', n: 24, name: '两线式2：PLC 运行端子与方向端子', mode: '仿真',
+    goal: '用外部 PLC 数字量输出验证两线式2：DI1 只管运行、DI2 只管方向，不重复实验 14 的两线式1 禁止态。',
+    steps: ['停机后进 L2：F0-02=1、F4-11=1（两线式2），DI1 保持功能 1（运行）、DI2 保持功能 2（方向）；OK 保存、两次 PRG 回主显。连接外部 PLC 仿真软件或实物 PLC。',
+      'PLC 写 coils 130（DI1）/ 131（DI2）：先全断（停机），再只合 DI1（正转运行），再 DI1+DI2 都合（反转运行），最后只断 DI1（停机）。',
+      '每步读 1008H DI 位字，对照面板 RUN / FWD / REV 丝印与 3D 风扇转向。' ],
+    expect: 'DI1 断时一律停机；DI1 合、DI2 断时正转；DI1 与 DI2 都合时反转。两线式2 的双合是正常反转，不是禁止态；禁止态双合停机是实验 14 的两线式1。',
+    watch: '1008H DI 位字、FWD/REV 丝印、3D 风扇转速', trap: '两线式2 的运行权只归 DI1，只合 DI2 不会运行；两线式1 与此不同，别把两档真值表混用。' },
   { g: 'E', n: 25, name: 'AI1 / AI2 模拟量频率给定', mode: '仿真',
     goal: '用外部 PLC 模拟量输出接 AI 端子给频率。',
     steps: ['停机后进 L2 设 F0-03=2（AI1）或 3（AI2），F0-02 保持 1；两次 PRG 回主显。', '先合 DI1（默认正转）给运行命令；AI1 由 PLC 写 100AH=500（5.0V）或拖面板 AI1 滑块，AI2 只能拖面板滑块并切 0~10V / 0~20mA 档。', '看主显升到 25Hz：AI1 5.0V 或 AI2 5.0V / 10mA 都对应半速；AI1 时 100AH 行同步，AI2 看面板 AI2 读数。'],
     expect: '目标频率 = |AI| / 满量程 × F0-10：AI1 5.0V → 25Hz（取绝对值）；AI2 5.0V / 10mA → 25Hz。网关没有 AI2 写入字，AI2 只能面板给定。',
     watch: 'AI1/AI2 读数、100AH（仅 AI1）、主显输出频率', trap: 'AI1 是 -10~10V 双极性，负电压给频率绝对值；方向由 FWD/REV 端子决定，不是由 AI 极性决定。' },
-  { g: 'E', n: 26, name: 'DI 多段速与 FC 百分比', mode: '仿真',
-    goal: '用 DI1~DI3 组合选择段速，理解 FC-00~FC-07 是相对最大频率的百分比。',
-    steps: ['设 F0-03=6，把 DI1~DI3 的 F4-00~F4-02 改成 12/13/14，另留 DI4=1 正转给运行；PLC 组合 DI1~DI3 选段 0~7。', '把 FC-02 从 40% 改成 10%，再改 F0-10 从 50 到 60，观察同一段频率变化。'],
-    expect: '默认 FC-02=40% → 20Hz；改成 10% → 5Hz；F0-10=60 后 10% → 6Hz。面板、PLC 程序、3D 读数同源。',
-    watch: '段速标签、1008H DI 位字、3D', trap: 'FC 单位是相对最大频率的百分比，不是 Hz。' },
+  { g: 'E', n: 26, name: 'PLC 写 DI 位组合选段', mode: '仿真',
+    goal: '用 PLC 写 DI 位组合选段，核对 1008H 回读与段号；面板改 FC 值的操作见实验 8，这里不重复。',
+    steps: ['按实验 7 配好功能码：F0-02=1、F0-03=6，DI1~DI3 为 12/13/14、DI4=1 给运行。PLC 保持 DI4 合，依次写 DI1~DI3 的 000~111，读 1008H 位字并对照段 0~7 与 FC-00~FC-07（默认 0/10/20/30/40/50/35/25Hz）。',
+      '停在段 6（DI2+DI3 合，1008H 位字 0b00110=6，FC-06=70%），停机后进 L2 把 F0-10 从 50 改成 60，再合 DI4，看主显从 35Hz 变 42Hz。',
+      '断开 DI4 停机，读 1008H 与 3000H，确认 DI 位字清零、运行状态回到停机。' ],
+    expect: '1008H 位字与 PLC 写入的 DI 组合逐位一致；段 6 在 F0-10=50 时为 70%×50=35Hz，改成 60 后为 42Hz。FC 百分比改值见实验 8。',
+    watch: '段速标签、1008H DI 位字、主显输出频率、3D', trap: '段位端子必须是功能 12~14，运行命令另用功能 1 端子；PLC 只写输入 coils 130~134，140~142 是变频器回读。' },
   { g: 'E', n: 27, name: '通信给定与端子给定对照', mode: '仿真',
     goal: '分清 F0-02 / F0-03 的给定来源，避免两个控制源抢运行权。',
     steps: ['先设 F0-02=2、F0-03=9 用 Modbus TCP 通信给定跑一次。', '再设 F0-02=1、F0-03=2 用默认 DI1 正转 + AI1 端子给定跑一次，对比运行权与频率来源。', '每次切换前先停机，切换后读 3000H / 1001H / 1009H 与面板主显。'],
@@ -245,13 +251,29 @@ const LABS = [
     watch: '教学手册参数表、面板与 3D', trap: '09 参数手册抽取失败，未收录的码不猜默认值；参数/故障码都是教学子集。' },
 ];
 
+/**
+ * 建议顺序：pre 是必须先做的前置实验编号。编号保持不变，靠前置关系避免重复来回跳：
+ * 面板/菜单 → 端子基础 → 给定与斜坡 → 多段速 → 通信/外部 PLC → 平台。
+ */
+const PRE = {
+  1: [], 2: [1], 3: [1], 4: [1, 2], 5: [4], 6: [1, 3, 4],
+  7: [4, 5, 6], 8: [7], 9: [3, 6], 10: [6], 11: [3], 12: [1, 2, 6],
+  13: [3, 11], 14: [4, 5], 15: [4, 14], 16: [3, 13], 17: [4, 5],
+  18: [3, 10], 19: [10], 20: [19], 21: [19], 22: [21], 23: [19, 20, 21],
+  24: [4, 14], 25: [9], 26: [7, 8, 19], 27: [6, 10, 24], 28: [3], 29: [10], 30: [11, 26],
+};
+LABS.forEach((l) => { l.pre = PRE[l.n] ?? []; });
+
 const GROUPS = {
   A: '面板与菜单', B: '给定与频率', C: '停机方向与状态',
   D: '外部 PLC 三协议', E: 'DI/AI 端子控制', F: '平台与安全',
 };
 const GROUP_COLOR = { A: '#185FA5', B: '#0F6E56', C: '#BA7517', D: '#534AB7', E: '#993C1D', F: '#5F5E5A' };
 
-const quickRows = LABS.map((l) => `<tr><td class="num">${l.n}</td><td><a href="#lab${l.n}">${esc(l.name)}</a></td><td>${GROUPS[l.g]}</td><td>${esc(l.mode)}</td></tr>`).join('\n');
+const preText = (l) => (l.pre.length
+  ? l.pre.map((n) => `${n} ${LABS.find((x) => x.n === n)?.name ?? ''}`).join('、')
+  : '—');
+const quickRows = LABS.map((l) => `<tr><td class="num">${l.n}</td><td><a href="#lab${l.n}">${esc(l.name)}</a></td><td>${GROUPS[l.g]}</td><td>${esc(l.mode)}</td><td>${esc(preText(l))}</td></tr>`).join('\n');
 
 /** 入门对照表：文档代号 ↔ 键帽符号 ↔ 位置 ↔ 作用，三份产物同源 */
 const keyRows = KEY_GUIDE.map((k) => `<tr><td><code>${esc(k.code)}</code></td><td style="text-align:center;font-size:15px">${esc(k.face)}</td><td>${esc(k.name)}</td><td>${esc(k.where)}</td><td>${esc(k.role)}</td></tr>`).join('\n');
@@ -262,6 +284,7 @@ const areaRows = AREA_GUIDE.map((a) => `<tr><td><b>${esc(a.area)}</b></td><td>${
 const sections = Object.keys(GROUPS).map((g) => {
   const cards = LABS.filter((l) => l.g === g).map((l) => `<article id="lab${l.n}" style="background:#fff;border:1px solid var(--line);border-left:4px solid ${GROUP_COLOR[g]};border-radius:10px;padding:16px 20px;margin-bottom:14px">
 <h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 ${l.n}　${esc(l.name)} <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ ${esc(l.mode)} 模式</span></h3>
+${l.pre.length ? `<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　${esc(preText(l))}</p>` : ''}
 <p style="margin:6px 0"><b>目的</b>　${esc(l.goal)}</p>
 <p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0">${l.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
 <p style="margin:6px 0"><b>预期现象</b>　${esc(l.expect)}</p>
@@ -321,7 +344,8 @@ footer{color:var(--soft);font-size:12px;text-align:center;margin-top:26px}
 <table><tr><th>显示区</th><th>位置</th><th>平时看什么</th><th>当前区指示</th></tr>${areaRows}</table>
 </section>
 <h2>实验速查表</h2>
-<table><tr><th>编号</th><th>实验名称</th><th>类别</th><th>所需模式</th></tr>${quickRows}</table>
+<p>实验编号保持不变，方便与旧版对照；「前置实验」列给出必须先做的实验，按编号从小到大即可顺着做。功能相近的实验已合并或改换观察角度，例如实验 14 看两线式1 禁止态、实验 24 看两线式2 运行/方向分端子，实验 23 只做三协议点位对照、给定源切换放在实验 27。</p>
+<table><tr><th>编号</th><th>实验名称</th><th>类别</th><th>所需模式</th><th>前置实验</th></tr>${quickRows}</table>
 ${sections}
 <h2>通用观察窗口</h2>
 <table><tr><th>窗口</th><th>看什么</th></tr>
@@ -349,6 +373,7 @@ export interface LabEntry {
   n: number;
   name: string;
   mode: string;
+  pre: number[];
   goal: string;
   steps: string[];
   expect: string;
