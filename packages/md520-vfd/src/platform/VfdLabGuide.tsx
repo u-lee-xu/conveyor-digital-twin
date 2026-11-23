@@ -9,7 +9,7 @@
  */
 import { useMemo, useState, type CSSProperties } from 'react';
 import {
-  LABS, LAB_GROUPS, LAB_GROUP_ORDER, LAB_GROUP_COLOR,
+  LABS, APPENDIX_LABS, LAB_GROUPS, LAB_GROUP_ORDER, LAB_GROUP_COLOR,
   KEY_GUIDE, MODE_GUIDE, MENU_GUIDE, AREA_GUIDE,
   type LabEntry,
 } from '../constants/labGuide.generated';
@@ -169,6 +169,9 @@ export function VfdLabGuide() {
                 ))}
               </div>
             )}
+            <div data-dt-vfd-lab-appendix-note style={{ color: '#94a3b8', fontSize: 10 }}>
+              正文只列 {LABS.length} 项核心；另有 {APPENDIX_LABS.length} 项拓展见打印版附录。
+            </div>
           </div>
 
           <div style={{ padding: '8px 12px', borderBottom: '1px solid rgba(100,116,139,.35)', flexShrink: 0 }}>

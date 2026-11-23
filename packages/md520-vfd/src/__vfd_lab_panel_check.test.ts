@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  LABS, LAB_GROUPS, LAB_GROUP_ORDER, LAB_DEFAULTS,
+  LABS, APPENDIX_LABS, LAB_GROUPS, LAB_GROUP_ORDER, LAB_DEFAULTS,
   KEY_GUIDE, MODE_GUIDE, MENU_GUIDE, AREA_GUIDE,
 } from './constants/labGuide.generated';
 
@@ -45,10 +45,13 @@ describe('场景内实验指导抽屉', () => {
     expect(panel).toContain('aria-label="收起实验指导"');
   });
 
-  it('实验数据与打印版手册同源，30 个实验 / 6 类', () => {
-    expect(LABS).toHaveLength(30);
-    expect(LAB_GROUP_ORDER).toEqual(['A', 'B', 'C', 'D', 'E', 'F']);
+  it('实验数据与打印版手册同源，正文 12 项核心 + 附录 18 项', () => {
+    expect(LABS).toHaveLength(12);
+    expect(APPENDIX_LABS).toHaveLength(18);
+    expect(LAB_GROUP_ORDER).toEqual(['A', 'B', 'C', 'F']);
     expect(Object.keys(LAB_GROUPS)).toHaveLength(6);
+    expect(panel).toContain('APPENDIX_LABS');
+    expect(panel).toContain('data-dt-vfd-lab-appendix-note');
     expect(LAB_DEFAULTS['F0-08']).toBe(50);
     expect(LAB_DEFAULTS['F4-01']).toBe(2);
     expect(generated).toContain('自动生成，请勿手改');
@@ -93,7 +96,7 @@ describe('场景内实验指导抽屉', () => {
   });
 
   it('五段结构与步骤列表齐全，不做完成评判', () => {
-    expect(docsHtml).toContain('48.75');
+    expect(docsHtml).toContain('F0-08 按 OK 保存后主显跳到 F0-10');
     expect(panel).toContain('<b>目的</b>');
     expect(panel).toContain('<b>步骤</b>');
     expect(panel).toContain('<b>预期现象</b>');
@@ -160,62 +163,36 @@ describe('场景内实验指导抽屉', () => {
     }
   });
 
-  it('其余实验步骤与实现一致：消除不可操作与错误数值', () => {
+  it('核心实验步骤与实现一致：消除不可操作与错误数值', () => {
     const byN = (n: number) => LABS.find((l) => l.n === n);
     const text = (n: number) => [byN(n)?.goal, ...(byN(n)?.steps ?? []), byN(n)?.expect, byN(n)?.watch, byN(n)?.trap].join('\n');
     expect(MODE_GUIDE.find((m) => m.mode === '仿真')?.meaning).toContain('教学信号区仍在');
     expect(generator).not.toContain('面板下方出现 DI/AI/485 教学信号区');
-    // 实验3/4：按键路径写清，DI 标题跟 F4-00~F4-04 而不是 F4-11
     expect(text(3)).toContain('按 ↩ PRG 进 L1、OK 进 L2');
-    expect(text(4)).toContain('标题跟 F4-00~F4-04 变，不跟 F4-11 变');
-    // 实验6：F0-02 / F0-03 未标停机锁定
     expect(text(6)).toContain('F0-02 / F0-03 未标停机锁定');
-    // 实验7/8：多段速必须先配功能码和独立运行端子
     expect(text(7)).toContain('F4-00/F4-01/F4-02 改成 12/13/14');
     expect(text(7)).toContain('F4-03 改成 1');
-    expect(text(8)).toContain('F4-00/01/02=12/13/14');
-    // 实验9/25：AI 给定必须先有运行命令，AI2 没有 PLC 写入字
     expect(text(9)).toContain('按 ◇ RUN 启动');
-    expect(text(25)).toContain('先合 DI1');
-    expect(text(25)).toContain('网关没有 AI2 写入字');
-    // 实验10：7310H 与 1000H 二选一
     expect(text(10)).toContain('频率给定二选一');
-    // 实验11：F0-10 下限 50，改 80 才有效
     expect(text(11)).toContain('F0-10 改成 80');
     expect(text(11)).toContain('不能改成 30');
-    // 实验13/18：修正斜坡与监视量数值
-    expect(text(13)).toContain('37.50Hz');
-    expect(text(13)).not.toContain('43.75');
     expect(text(18)).toContain('5.18A');
     expect(text(18)).not.toContain('6.15A');
     expect(text(18)).toContain('面板没有故障注入按钮');
-    // 实验15/16/17：调试锚点写对，不写死不可复现的累积角度
-    expect(text(15)).toContain('1008H DI');
-    expect(text(15)).not.toContain('__dtVfdDrive 或直接');
-    expect(text(16)).toContain('?debug=1');
-    expect(text(16)).not.toContain('-0.83');
-    expect(text(17)).not.toContain('+0.023');
-    // 实验23：只做三协议点位对照，不再重复实验27的给定源切换
-    expect(text(23)).toContain('不重复切换给定源');
-    expect(text(23)).not.toContain('从 9 改到 2');
-    // 实验27：不再误称 F0-02 / F0-03 为停机更改参数
-    expect(text(27)).toContain('未标停机锁定');
-    // 实验30：点明 F0-03 未实现档位
     expect(text(30)).toContain('4/5/7/8 在本教学子集回落到 F0-08');
     for (const f of [docsHtml, webHtml]) {
-      expect(f).toContain('教学故障表共 6 条');
       expect(f).toContain('F0-10 改成 80');
-      expect(f).toContain('37.50Hz');
       expect(f).toContain('5.18A');
+      expect(f).not.toContain('37.50Hz');
     }
   });
 
-  it('前置关系：编号稳定、依赖只指向前面的实验、三处同源', () => {
+  it('核心前置只指向核心实验，编号稳定且三处同源', () => {
     expect(LABS.find((l) => l.n === 1)?.pre).toEqual([]);
     expect(LABS.find((l) => l.n === 2)?.pre).toEqual([1]);
-    expect(LABS.find((l) => l.n === 8)?.pre).toEqual([7]);
-    expect(LABS.find((l) => l.n === 26)?.pre).toEqual([7, 8, 19]);
-    expect(LABS.find((l) => l.n === 30)?.pre).toEqual([11, 26]);
+    expect(LABS.find((l) => l.n === 7)?.pre).toEqual([6]);
+    expect(LABS.find((l) => l.n === 12)?.pre).toEqual([1, 2, 6, 7]);
+    expect(LABS.find((l) => l.n === 30)?.pre).toEqual([11, 12]);
     for (const l of LABS) {
       expect(new Set(l.pre).size).toBe(l.pre.length);
       for (const p of l.pre) {
@@ -225,38 +202,36 @@ describe('场景内实验指导抽屉', () => {
       }
       if (l.n > 1) expect(l.pre.length).toBeGreaterThan(0);
     }
-    expect(new Set(LABS.map((l) => l.name)).size).toBe(LABS.length);
+    const all = [...LABS, ...APPENDIX_LABS];
+    expect(new Set(all.map((l) => l.n)).size).toBe(30);
+    expect(new Set(all.map((l) => l.name)).size).toBe(30);
     expect(panel).toContain('lab.pre.length');
     expect(panel).toContain('前置：');
     expect(generated).toContain('pre: number[]');
-    for (const token of ['前置实验', 'const PRE', '<b>前置</b>']) expect(generator).toContain(token);
+    for (const token of ['前置实验', 'const PRE', '<b>前置</b>', 'const CORE']) expect(generator).toContain(token);
     for (const f of [docsHtml, webHtml]) {
       expect(f).toContain('<th>前置实验</th>');
       expect(f).toContain('<b>前置</b>');
-      expect(f).toContain('按编号从小到大即可顺着做');
+      expect(f).toContain('只指向核心项，按编号从小到大即可顺着做完');
     }
   });
 
-  it('相近实验改为不同观察角度，不再重复操作', () => {
-    const byN = (n: number) => LABS.find((l) => l.n === n);
-    const text = (n: number) => [byN(n)?.name, byN(n)?.goal, ...(byN(n)?.steps ?? []), byN(n)?.expect, byN(n)?.trap].join('\n');
-    expect(LABS.filter((l) => l.name.includes('正反转切换'))).toHaveLength(0);
-    expect(text(17)).toContain('端子点动：FJOG / RJOG');
-    expect(text(17)).toContain('F4-00 改成 4');
-    expect(text(17)).toContain('F4-01 改成 5');
-    expect(text(17)).toContain('5Hz');
-    expect(text(23)).toContain('三协议点位对照');
-    expect(text(24)).toContain('两线式2');
-    expect(text(24)).toContain('F4-11=1');
-    expect(text(24)).toContain('双合是正常反转');
-    expect(text(26)).toContain('PLC 写 DI 位组合选段');
-    expect(text(26)).toContain('0b00110=6');
-    expect(text(26)).toContain('42Hz');
-    expect(text(26)).toContain('FC 百分比改值见实验 8');
+  it('拓展实验压成附录索引，相近实验不重复', () => {
+    const ap = (n: number) => APPENDIX_LABS.find((l) => l.n === n);
+    expect([...LABS, ...APPENDIX_LABS].some((l) => l.name.includes('正反转切换'))).toBe(false);
+    expect(ap(17)?.name).toBe('端子点动：FJOG / RJOG');
+    expect(ap(17)?.goal).toContain('功能 4/5');
+    expect(ap(23)?.name).toBe('三协议点位对照');
+    expect(ap(24)?.name).toBe('两线式2：PLC 运行端子与方向端子');
+    expect(ap(24)?.goal).toContain('不重复实验 14');
+    expect(ap(26)?.name).toBe('PLC 写 DI 位组合选段');
     for (const f of [docsHtml, webHtml]) {
+      expect(f).toContain('附录：拓展实验（18 项）');
       expect(f).toContain('端子点动：FJOG / RJOG');
       expect(f).toContain('两线式2：PLC 运行端子与方向端子');
       expect(f).toContain('PLC 写 DI 位组合选段');
+      // 附录只列目的，不展开具体步骤数值
+      expect(f).not.toContain('0b00110=6');
     }
   });
 
