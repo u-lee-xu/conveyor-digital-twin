@@ -29,13 +29,13 @@ footer{color:var(--soft);font-size:12px;text-align:center;margin-top:26px}
 <body><div class="wrap">
 <header>
 <h1>MD520 虚拟变频器实验指导书</h1>
-<p>共 <b>30</b> 个实验，分 6 类。每个实验给出目的、操作步骤、预期现象（带具体数值）、观察窗口与易错点。参数默认值由 <code>generate-lab-guide.cjs</code> 从 <code>md520Spec.ts</code> 读取，参数变动后重跑脚本即同步。</p>
+<p>正文是 <b>12</b> 项核心实验（一次 2~3 小时实验课可完成），每项给出目的、操作步骤、预期现象（带具体数值）、观察窗口与易错点；另有 <b>18</b> 项拓展实验压缩列在文末附录。参数默认值由 <code>generate-lab-guide.cjs</code> 从 <code>md520Spec.ts</code> 读取，参数变动后重跑脚本即同步。</p>
 <p class="notice"><b>教学边界</b>：变频器是教学子集，不是真机。矢量控制、直流制动电流闭环、电机辨识均不做；24 个教学参数围绕五种控制方式，改值即有对应现象或显示变化。仿真模式一律连接外部 PLC 编程软件的 simulator 或实物 PLC：用 Modbus TCP 通信控制（F0-02=2 / F0-03=9），或用 DI/AI 端子接线控制（F0-02=1）。内置虚拟 PLC 不是教学交付内容，只在开发 / 验收模式下启用。</p>
 </header>
-<nav><a href="#start">开始之前</a><a href="#grpA">A 面板与菜单</a><a href="#grpB">B 给定与频率</a><a href="#grpC">C 停机方向与状态</a><a href="#grpD">D 外部 PLC 三协议</a><a href="#grpE">E DI/AI 端子控制</a><a href="#grpF">F 平台与安全</a></nav>
+<nav><a href="#start">开始之前</a><a href="#grpA">A 面板与菜单</a><a href="#grpB">B 给定与频率</a><a href="#grpC">C 停机方向与状态</a><a href="#grpF">F 平台与安全</a><a href="#appendix">拓展实验附录</a></nav>
 <section id="start">
 <h2>开始之前：先认清面板和模式</h2>
-<p>实验步骤里写的 <code>PRG</code> / <code>OK</code> 是按键代号，面板键帽上印的却是符号（比如 <code>PRG</code> 键印的是 ↩）。把鼠标移到按键上，悬停提示会同时显示代号、符号和中文名，例如「PRG ↩ · 编程/返回键」。下面四张表先看一遍，后面 30 个实验就能对上号。</p>
+<p>实验步骤里写的 <code>PRG</code> / <code>OK</code> 是按键代号，面板键帽上印的却是符号（比如 <code>PRG</code> 键印的是 ↩）。把鼠标移到按键上，悬停提示会同时显示代号、符号和中文名，例如「PRG ↩ · 编程/返回键」。下面四张表先看一遍，后面 12 项核心实验就能对上号。</p>
 <h3>1　两种运行模式：实验里的「手动 / 仿真」是什么意思</h3>
 <table><tr><th>模式</th><th>是什么</th><th>怎么进入</th></tr><tr><td><b>手动</b></td><td>不连 PLC，直接用面板按键和教学信号区按钮操作变频器。设备列表进入后默认就是这一档，入门实验都在这里做。</td><td>点蓝色的 🎮 手动（默认已选中）；下方不出 PLC 连接面板，但键盘下面的 DI/AI/485 教学信号区两种模式都在，可以直接点。</td></tr>
 <tr><td><b>仿真</b></td><td>由外部 PLC 编程软件的 simulator 或实物 PLC 控制变频器；DI/AI/485 教学信号区仍在，只是改由 PLC 写 1008H / 100AH 驱动。</td><td>点橙色的 🔌 仿真，键盘上方会额外出现 PLC 连接面板；教学交付不启动任何内置虚拟 PLC。</td></tr></table>
@@ -61,38 +61,20 @@ footer{color:var(--soft);font-size:12px;text-align:center;margin-top:26px}
 <tr><td><b>辅显示区</b></td><td>显示窗上方 6 位小数码</td><td>待机显示预置频率 F0-08；L3 显示当前参数码</td><td>再长按 MENU 后右侧 ◀ 亮在这一行</td></tr></table>
 </section>
 <h2>实验速查表</h2>
-<p>实验编号保持不变，方便与旧版对照；「前置实验」列给出必须先做的实验，按编号从小到大即可顺着做。功能相近的实验已合并或改换观察角度，例如实验 14 看两线式1 禁止态、实验 24 看两线式2 运行/方向分端子，实验 23 只做三协议点位对照、给定源切换放在实验 27。</p>
+<p>只列正文的 12 项核心实验，编号保持不变；「前置实验」列给出必须先做的实验，且只指向核心项，按编号从小到大即可顺着做完。相近实验已改换观察角度：实验 14 看两线式1 禁止态，两线式2 与三协议点位对照分别移到附录实验 24、23。</p>
 <table><tr><th>编号</th><th>实验名称</th><th>类别</th><th>所需模式</th><th>前置实验</th></tr><tr><td class="num">1</td><td><a href="#lab1">三级菜单读写参数</a></td><td>面板与菜单</td><td>手动</td><td>—</td></tr>
 <tr><td class="num">2</td><td><a href="#lab2">四种菜单与主辅显示区</a></td><td>面板与菜单</td><td>手动</td><td>1 三级菜单读写参数</td></tr>
 <tr><td class="num">3</td><td><a href="#lab3">面板 RUN/STOP 与预置频率</a></td><td>面板与菜单</td><td>手动</td><td>1 三级菜单读写参数</td></tr>
-<tr><td class="num">4</td><td><a href="#lab4">端子命令方式四档总览</a></td><td>面板与菜单</td><td>手动</td><td>1 三级菜单读写参数、2 四种菜单与主辅显示区</td></tr>
-<tr><td class="num">5</td><td><a href="#lab5">改端子功能：交换方向与多段端子</a></td><td>面板与菜单</td><td>手动</td><td>4 端子命令方式四档总览</td></tr>
-<tr><td class="num">6</td><td><a href="#lab6">四种给定切换</a></td><td>给定与频率</td><td>手动 + 仿真</td><td>1 三级菜单读写参数、3 面板 RUN/STOP 与预置频率、4 端子命令方式四档总览</td></tr>
-<tr><td class="num">7</td><td><a href="#lab7">DI 多段速 8 段</a></td><td>给定与频率</td><td>手动</td><td>4 端子命令方式四档总览、5 改端子功能：交换方向与多段端子、6 四种给定切换</td></tr>
-<tr><td class="num">8</td><td><a href="#lab8">FC 段速成为真值</a></td><td>给定与频率</td><td>手动</td><td>7 DI 多段速 8 段</td></tr>
+<tr><td class="num">6</td><td><a href="#lab6">四种给定切换</a></td><td>给定与频率</td><td>手动 + 仿真</td><td>1 三级菜单读写参数、3 面板 RUN/STOP 与预置频率</td></tr>
+<tr><td class="num">7</td><td><a href="#lab7">DI 多段速 8 段</a></td><td>给定与频率</td><td>手动</td><td>6 四种给定切换</td></tr>
 <tr><td class="num">9</td><td><a href="#lab9">AI 模拟量给定</a></td><td>给定与频率</td><td>手动</td><td>3 面板 RUN/STOP 与预置频率、6 四种给定切换</td></tr>
 <tr><td class="num">10</td><td><a href="#lab10">外部 PLC 通信给定与状态回读</a></td><td>给定与频率</td><td>仿真</td><td>6 四种给定切换</td></tr>
 <tr><td class="num">11</td><td><a href="#lab11">固定斜坡与频率上限</a></td><td>给定与频率</td><td>手动</td><td>3 面板 RUN/STOP 与预置频率</td></tr>
-<tr><td class="num">12</td><td><a href="#lab12">五种控制方式总览</a></td><td>给定与频率</td><td>手动</td><td>1 三级菜单读写参数、2 四种菜单与主辅显示区、6 四种给定切换</td></tr>
-<tr><td class="num">13</td><td><a href="#lab13">减速停机与固定斜坡标尺</a></td><td>停机方向与状态</td><td>手动</td><td>3 面板 RUN/STOP 与预置频率、11 固定斜坡与频率上限</td></tr>
-<tr><td class="num">14</td><td><a href="#lab14">两线式1 的禁止态与方向</a></td><td>停机方向与状态</td><td>手动 + 仿真</td><td>4 端子命令方式四档总览、5 改端子功能：交换方向与多段端子</td></tr>
-<tr><td class="num">15</td><td><a href="#lab15">三线式启动上升沿</a></td><td>停机方向与状态</td><td>手动 + 仿真</td><td>4 端子命令方式四档总览、14 两线式1 的禁止态与方向</td></tr>
-<tr><td class="num">16</td><td><a href="#lab16">MF.K 固定方向与 3D 换向过程</a></td><td>停机方向与状态</td><td>手动</td><td>3 面板 RUN/STOP 与预置频率、13 减速停机与固定斜坡标尺</td></tr>
-<tr><td class="num">17</td><td><a href="#lab17">端子点动：FJOG / RJOG</a></td><td>停机方向与状态</td><td>手动 + 仿真</td><td>4 端子命令方式四档总览、5 改端子功能：交换方向与多段端子</td></tr>
+<tr><td class="num">12</td><td><a href="#lab12">五种控制方式总览</a></td><td>给定与频率</td><td>手动</td><td>1 三级菜单读写参数、2 四种菜单与主辅显示区、6 四种给定切换、7 DI 多段速 8 段</td></tr>
+<tr><td class="num">14</td><td><a href="#lab14">两线式1 的禁止态与方向</a></td><td>停机方向与状态</td><td>手动 + 仿真</td><td>6 四种给定切换</td></tr>
 <tr><td class="num">18</td><td><a href="#lab18">DO 状态、故障与只读监视量</a></td><td>停机方向与状态</td><td>手动 + 仿真</td><td>3 面板 RUN/STOP 与预置频率、10 外部 PLC 通信给定与状态回读</td></tr>
-<tr><td class="num">19</td><td><a href="#lab19">AutoShop / Modbus TCP 读写</a></td><td>外部 PLC 三协议</td><td>仿真</td><td>10 外部 PLC 通信给定与状态回读</td></tr>
-<tr><td class="num">20</td><td><a href="#lab20">博途 / S7-PLCSIM 读写</a></td><td>外部 PLC 三协议</td><td>仿真</td><td>19 AutoShop / Modbus TCP 读写</td></tr>
-<tr><td class="num">21</td><td><a href="#lab21">GX Works2 / GX Simulator2 读写</a></td><td>外部 PLC 三协议</td><td>仿真</td><td>19 AutoShop / Modbus TCP 读写</td></tr>
-<tr><td class="num">22</td><td><a href="#lab22">实物档统一 M 区</a></td><td>外部 PLC 三协议</td><td>仿真</td><td>21 GX Works2 / GX Simulator2 读写</td></tr>
-<tr><td class="num">23</td><td><a href="#lab23">三协议点位对照</a></td><td>外部 PLC 三协议</td><td>仿真</td><td>19 AutoShop / Modbus TCP 读写、20 博途 / S7-PLCSIM 读写、21 GX Works2 / GX Simulator2 读写</td></tr>
-<tr><td class="num">24</td><td><a href="#lab24">两线式2：PLC 运行端子与方向端子</a></td><td>DI/AI 端子控制</td><td>仿真</td><td>4 端子命令方式四档总览、14 两线式1 的禁止态与方向</td></tr>
-<tr><td class="num">25</td><td><a href="#lab25">AI1 / AI2 模拟量频率给定</a></td><td>DI/AI 端子控制</td><td>仿真</td><td>9 AI 模拟量给定</td></tr>
-<tr><td class="num">26</td><td><a href="#lab26">PLC 写 DI 位组合选段</a></td><td>DI/AI 端子控制</td><td>仿真</td><td>7 DI 多段速 8 段、8 FC 段速成为真值、19 AutoShop / Modbus TCP 读写</td></tr>
-<tr><td class="num">27</td><td><a href="#lab27">通信给定与端子给定对照</a></td><td>DI/AI 端子控制</td><td>仿真</td><td>6 四种给定切换、10 外部 PLC 通信给定与状态回读、24 两线式2：PLC 运行端子与方向端子</td></tr>
-<tr><td class="num">28</td><td><a href="#lab28">主控—观众只读跟随</a></td><td>平台与安全</td><td>平台</td><td>3 面板 RUN/STOP 与预置频率</td></tr>
-<tr><td class="num">29</td><td><a href="#lab29">拓扑与 P0 安全认知</a></td><td>平台与安全</td><td>平台</td><td>10 外部 PLC 通信给定与状态回读</td></tr>
-<tr><td class="num">30</td><td><a href="#lab30">教学近似边界识别</a></td><td>平台与安全</td><td>综合</td><td>11 固定斜坡与频率上限、26 PLC 写 DI 位组合选段</td></tr></table>
-<section id="grpA"><h2 style="color:#185FA5">A 类　面板与菜单（5 项）</h2><article id="lab1" style="background:#fff;border:1px solid var(--line);border-left:4px solid #185FA5;border-radius:10px;padding:16px 20px;margin-bottom:14px">
+<tr><td class="num">30</td><td><a href="#lab30">教学近似边界识别</a></td><td>平台与安全</td><td>综合</td><td>11 固定斜坡与频率上限、12 五种控制方式总览</td></tr></table>
+<section id="grpA"><h2 style="color:#185FA5">A 类　面板与菜单（3 项）</h2><article id="lab1" style="background:#fff;border:1px solid var(--line);border-left:4px solid #185FA5;border-radius:10px;padding:16px 20px;margin-bottom:14px">
 <h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 1　三级菜单读写参数 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 手动 模式</span></h3>
 
 <p style="margin:6px 0"><b>目的</b>　学会用面板找到并修改一个参数。三级菜单就是 L1 参数组 → L2 参数码 → L3 设定值三层，进一层按 OK、退一层按 PRG。</p>
@@ -118,28 +100,10 @@ footer{color:var(--soft);font-size:12px;text-align:center;margin-top:26px}
 <p style="margin:6px 0"><b>预期现象</b>　默认 20s 斜坡下 1 秒约升 2.5Hz、约 20 秒到 50Hz；改成 2s 后 1 秒约升 25Hz。3D 风扇、双滚筒、皮带条纹与频率牌同步。</p>
 <p style="margin:6px 0"><b>观察窗口</b>　主显输出频率、3D 风扇转速、皮带条纹位移</p>
 <p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　斜坡时间是从 0 到最大频率的时间，不是到目标频率的时间。</p>
-</article>
-<article id="lab4" style="background:#fff;border:1px solid var(--line);border-left:4px solid #185FA5;border-radius:10px;padding:16px 20px;margin-bottom:14px">
-<h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 4　端子命令方式四档总览 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 手动 模式</span></h3>
-<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　1 三级菜单读写参数、2 四种菜单与主辅显示区</p>
-<p style="margin:6px 0"><b>目的</b>　认识 F4-11 四种端子命令方式，理解端子角色由参数而非 DI 编号决定。</p>
-<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>按 PRG → OK 进 L2，用 △/▽ 看 F4-11=0、F4-00=1（DI1 正转）、F4-01=2（DI2 反转）；两次 PRG 回主显。悬停 DI1/DI2 按钮，title 显示「正转运行」「反转运行」。</li><li>停机后进 L2 把 F4-00 改成 12（多段指令端子1），OK 保存、两次 PRG 回主显；再悬停 DI1，title 变成「多段指令端子1」——标题跟 F4-00~F4-04 变，不跟 F4-11 变。</li><li>把 F4-00 改回 1、F4-01 保持 2，设 F0-02=1；F4-11 依次切 0/1/2/3，每次用 DI1/DI2 按真值表组合，看 FWD/REV 丝印、1008H DI 与 3D 转向；两线式1 双合应停机。</li></ol>
-<p style="margin:6px 0"><b>预期现象</b>　DI 按钮 title 由 F4-00~F4-04 派生；F4-11 只决定运行真值表：两线式1 双断/双合停机、单端正反转，两线式2 一端子运行一端子方向，三线式要功能 3 端子且取上升沿。</p>
-<p style="margin:6px 0"><b>观察窗口</b>　F4-xx 当前值、DI 按钮 title、FWD/REV 丝印、1008H DI、3D 转向</p>
-<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　F4-11 与 F4-00~F4-04 配合才决定行为；只切 F4-11 不会改变 DI 按钮标题。</p>
-</article>
-<article id="lab5" style="background:#fff;border:1px solid var(--line);border-left:4px solid #185FA5;border-radius:10px;padding:16px 20px;margin-bottom:14px">
-<h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 5　改端子功能：交换方向与多段端子 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 手动 模式</span></h3>
-<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　4 端子命令方式四档总览</p>
-<p style="margin:6px 0"><b>目的</b>　掌握 F4-00~F4-04 决定 DI 角色，验证端子没有写死的身份。</p>
-<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>把 F4-00 从 1（正转）改成 2（反转）、F4-01 从 2 改成 1（正转），F0-02=1 端子命令源。</li><li>只合 DI1，看方向；再改成只合 DI2，看方向。</li><li>把 F4-00 改成 12（多段指令端子1），回面板看 DI1 标题变化。</li></ol>
-<p style="margin:6px 0"><b>预期现象</b>　交换功能码后 DI1 驱动反转、DI2 驱动正转，证明方向不绑 DI 编号；改成 12 后 DI1 不再单独给运行命令，标题变成「多段指令端子1」。</p>
-<p style="margin:6px 0"><b>观察窗口</b>　DI 按钮 title、FWD/REV 丝印、3D 转向</p>
-<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　改端子功能前先停机；多段端子只给段位，运行命令要靠另一个配成正转/反转的端子。</p>
 </article></section>
-<section id="grpB"><h2 style="color:#0F6E56">B 类　给定与频率（7 项）</h2><article id="lab6" style="background:#fff;border:1px solid var(--line);border-left:4px solid #0F6E56;border-radius:10px;padding:16px 20px;margin-bottom:14px">
+<section id="grpB"><h2 style="color:#0F6E56">B 类　给定与频率（6 项）</h2><article id="lab6" style="background:#fff;border:1px solid var(--line);border-left:4px solid #0F6E56;border-radius:10px;padding:16px 20px;margin-bottom:14px">
 <h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 6　四种给定切换 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 手动 + 仿真 模式</span></h3>
-<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　1 三级菜单读写参数、3 面板 RUN/STOP 与预置频率、4 端子命令方式四档总览</p>
+<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　1 三级菜单读写参数、3 面板 RUN/STOP 与预置频率</p>
 <p style="margin:6px 0"><b>目的</b>　分辨命令源 F0-02 与频率源 F0-03，理解谁能抢运行权。</p>
 <p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>停机后进 L2 把 F0-02 改成 0，两次 PRG 回主显；按 ◇ RUN，看主显按 F0-08 上升、DRIVE/FWD 亮。</li><li>停机后把 F0-02 改成 1，点教学信号区 DI1（正转），看 FWD 与 1008H DI 变化；面板 RUN 此时不再决定运行。</li><li>停机后把 F0-02 改成 2，再按面板 RUN：主显仍 0.00、DRIVE 不亮；仿真模式下只有 PLC 写 2000H=1 才运行。</li><li>把 F0-02 改回 0，依次把 F0-03 改成 0/2/3/6/9，每改一次按 RUN，看目标频率分别来自 F0-08、AI1、AI2、FC 段、7310H。</li></ol>
 <p style="margin:6px 0"><b>预期现象</b>　F0-02=2 时面板 RUN/STOP 不抢运行权；F0-03=6 走功能 12~15 选段、=9 走通信给定。F0-02 / F0-03 未标停机锁定，运行中也能改，但为便于观察先停机。</p>
@@ -148,21 +112,12 @@ footer{color:var(--soft);font-size:12px;text-align:center;margin-top:26px}
 </article>
 <article id="lab7" style="background:#fff;border:1px solid var(--line);border-left:4px solid #0F6E56;border-radius:10px;padding:16px 20px;margin-bottom:14px">
 <h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 7　DI 多段速 8 段 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 手动 模式</span></h3>
-<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　4 端子命令方式四档总览、5 改端子功能：交换方向与多段端子、6 四种给定切换</p>
+<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　6 四种给定切换</p>
 <p style="margin:6px 0"><b>目的</b>　掌握功能 12/13/14 选段、另一个正转端子给运行命令，理解 DI 编号不写死。</p>
 <p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>停机后进 L2：F0-02=1、F0-03=6；把 F4-00/F4-01/F4-02 改成 12/13/14（多段端子1~3），F4-03 改成 1（DI4 正转运行）。每项按 OK 保存，两次 PRG 回主显。</li><li>先合 DI4 给运行命令，再按 DI1~DI3 的 000~111 组合；看主显频率依次对应 FC 段 0~7：0/10/20/30/40/50/35/25Hz，3D 风扇与皮带同步变化。</li><li>断开 DI4 停机；只合 DI1~DI3 不会运行，它们只选段位。</li></ol>
 <p style="margin:6px 0"><b>预期现象</b>　默认 FC 百分比 0/20/40/60/80/100/70/50% 对应 0/10/20/30/40/50/35/25Hz（F0-10=50Hz）。</p>
 <p style="margin:6px 0"><b>观察窗口</b>　主显输出频率、1008H DI 位字、3D 风扇/皮带、面板段速标签</p>
 <p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　多段端子必须是功能 12/13/14/15；DI4 默认无功能，必须先改成 1 才能给运行命令。</p>
-</article>
-<article id="lab8" style="background:#fff;border:1px solid var(--line);border-left:4px solid #0F6E56;border-radius:10px;padding:16px 20px;margin-bottom:14px">
-<h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 8　FC 段速成为真值 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 手动 模式</span></h3>
-<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　7 DI 多段速 8 段</p>
-<p style="margin:6px 0"><b>目的</b>　验证段速不是硬编码 Hz 表，而是 FC 百分比 × F0-10。</p>
-<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>按实验 7 配好：F0-02=1、F0-03=6、F4-00/01/02=12/13/14、F4-03=1。合 DI4 运行、只合 DI2，停在段 2（40% → 20Hz）。</li><li>断开 DI4 停机，进 L2 把 FC-02 从 40% 改成 10%，OK 保存、两次 PRG 回主显；再合 DI4+DI2，看主显从 20Hz 变 5Hz。</li><li>停机后进 L2 把 F0-10 从 50 改成 60，OK 保存；再合 DI4+DI2，看同一段 10% 对应 6Hz。</li></ol>
-<p style="margin:6px 0"><b>预期现象</b>　FC-02=40% → 20Hz；改成 10% → 5Hz；F0-10=60 后 10% → 6Hz。面板、PLC 参考程序、3D 读数同源。</p>
-<p style="margin:6px 0"><b>观察窗口</b>　主显输出频率、1008H DI 位字、3D</p>
-<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　FC 单位是相对最大频率的百分比，不是 Hz；DI2 必须先配成功能 13 才是段 2 位，默认它是反转。</p>
 </article>
 <article id="lab9" style="background:#fff;border:1px solid var(--line);border-left:4px solid #0F6E56;border-radius:10px;padding:16px 20px;margin-bottom:14px">
 <h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 9　AI 模拟量给定 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 手动 模式</span></h3>
@@ -193,57 +148,21 @@ footer{color:var(--soft);font-size:12px;text-align:center;margin-top:26px}
 </article>
 <article id="lab12" style="background:#fff;border:1px solid var(--line);border-left:4px solid #0F6E56;border-radius:10px;padding:16px 20px;margin-bottom:14px">
 <h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 12　五种控制方式总览 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 手动 模式</span></h3>
-<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　1 三级菜单读写参数、2 四种菜单与主辅显示区、6 四种给定切换</p>
+<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　1 三级菜单读写参数、2 四种菜单与主辅显示区、6 四种给定切换、7 DI 多段速 8 段</p>
 <p style="margin:6px 0"><b>目的</b>　用 F0-02 / F0-03 组合切换面板、端子、多段速、模拟量与通信控制。</p>
 <p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>停机后进 L2：F0-02=0、F0-03=0，OK 保存、两次 PRG 回主显；按 RUN 看主显按 F0-08 上升，按 MF.K 看 FWD/REV 丝印互换、3D 先减速再换向。</li><li>停机后设 F0-02=1、F0-03=6，并按实验 7 把 F4-00~F4-02 设成 12/13/14、F4-03=1；合 DI4 与 DI1~DI3，看主显按 FC 段跳变。</li><li>停机后设 F0-03=2 或 3，合 DI1 给运行命令，拖 AI1/AI2 滑块，看主显随电压/电流变化。</li><li>停机后设 F0-02=2、F0-03=9，仿真模式连外部 PLC，写 2000H 与 7310H，看 485 行 2000H 命令和主显。</li></ol>
 <p style="margin:6px 0"><b>预期现象</b>　面板档由按键决定方向与频率；端子档由 F4-11 与端子功能码决定；多段速由功能 12~15 选段；模拟量取 |AI| / 满量程 × F0-10；通信档由 2000H/7310H 决定。段 2（40%）在 F0-10=60 时为 24Hz。</p>
 <p style="margin:6px 0"><b>观察窗口</b>　F0-02 / F0-03 当前值、面板 RUN/FWD/REV、主显与 3D</p>
 <p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　F0-02 / F0-03 未标停机锁定，运行中也能改，但切换前先停机便于观察；教学子集没有矢量控制档位。</p>
 </article></section>
-<section id="grpC"><h2 style="color:#BA7517">C 类　停机方向与状态（6 项）</h2><article id="lab13" style="background:#fff;border:1px solid var(--line);border-left:4px solid #BA7517;border-radius:10px;padding:16px 20px;margin-bottom:14px">
-<h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 13　减速停机与固定斜坡标尺 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 手动 模式</span></h3>
-<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　3 面板 RUN/STOP 与预置频率、11 固定斜坡与频率上限</p>
-<p style="margin:6px 0"><b>目的</b>　理解教学子集的停机行为：按 F0-18 减速，标尺固定取 F0-10。</p>
-<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>RUN 到 50Hz 后按 STOP，每 0.5 秒记录一次频率。</li><li>把 F0-18 从 20s 改成 2s 重做一次。</li><li>把 F0-10 从 50 改成 60，观察斜坡速率变化。</li></ol>
-<p style="margin:6px 0"><b>预期现象</b>　默认 20s 减速下 0.5 秒约剩 48.75Hz；改成 2s 后速率 25Hz/s，0.5 秒约剩 37.50Hz；F0-10=60 后同样 2s 速率变成 30Hz/s。没有自由停机与直流制动段。</p>
-<p style="margin:6px 0"><b>观察窗口</b>　主显输出频率、3D 是否逐渐停转</p>
-<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　斜坡标尺是 F0-10 最大频率，不是目标频率；教学子集不实现 F6 停机方式与直流制动。</p>
-</article>
-<article id="lab14" style="background:#fff;border:1px solid var(--line);border-left:4px solid #BA7517;border-radius:10px;padding:16px 20px;margin-bottom:14px">
+<section id="grpC"><h2 style="color:#BA7517">C 类　停机方向与状态（2 项）</h2><article id="lab14" style="background:#fff;border:1px solid var(--line);border-left:4px solid #BA7517;border-radius:10px;padding:16px 20px;margin-bottom:14px">
 <h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 14　两线式1 的禁止态与方向 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 手动 + 仿真 模式</span></h3>
-<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　4 端子命令方式四档总览、5 改端子功能：交换方向与多段端子</p>
+<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　6 四种给定切换</p>
 <p style="margin:6px 0"><b>目的</b>　验证双断/双合停机与单端子正反转，符合手册真值表。</p>
 <p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>F0-02=1、F4-11=0，DI1 正转、DI2 反转。</li><li>依次试：全断、只合 DI1、只合 DI2、双合，记录运行状态与方向。</li></ol>
 <p style="margin:6px 0"><b>预期现象</b>　全断与双合都停机；只合 DI1 正转；只合 DI2 反转。双合属禁止态，不允许当成反转指令。</p>
 <p style="margin:6px 0"><b>观察窗口</b>　FWD/REV 丝印、1008H DI 位字、3D 转向</p>
 <p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　与电机正反转场景的互锁同类：两路同时有效优先保持安全态。</p>
-</article>
-<article id="lab15" style="background:#fff;border:1px solid var(--line);border-left:4px solid #BA7517;border-radius:10px;padding:16px 20px;margin-bottom:14px">
-<h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 15　三线式启动上升沿 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 手动 + 仿真 模式</span></h3>
-<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　4 端子命令方式四档总览、14 两线式1 的禁止态与方向</p>
-<p style="margin:6px 0"><b>目的</b>　理解三线式需要常闭允许端子，且启动信号取上升沿。</p>
-<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>设 F4-11=2、F4-02=3 三线控制，DI1 仍是正转、DI2 反转。</li><li>只合 DI1（允许端子未合），观察。</li><li>先合 DI3 允许，再合 DI1，记录；保持 DI3 与 DI1 闭合，连续采样。</li></ol>
-<p style="margin:6px 0"><b>预期现象</b>　允许端子未合时一律停机；允许闭合后 DI1 上升沿才启动正转；持续闭合不重复触发，命令保持。</p>
-<p style="margin:6px 0"><b>观察窗口</b>　面板 485 行的 1008H DI、主显输出频率、FWD/REV 丝印；?debug=1 下看 __dtVfdDrive.hz</p>
-<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　三线式是脉冲触发，不是电平保持；松开允许端子立即停机。</p>
-</article>
-<article id="lab16" style="background:#fff;border:1px solid var(--line);border-left:4px solid #BA7517;border-radius:10px;padding:16px 20px;margin-bottom:14px">
-<h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 16　MF.K 固定方向与 3D 换向过程 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 手动 模式</span></h3>
-<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　3 面板 RUN/STOP 与预置频率、13 减速停机与固定斜坡标尺</p>
-<p style="margin:6px 0"><b>目的</b>　掌握 MF.K 固定作面板命令源下的方向切换，观察先减速再反向加速。</p>
-<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>F0-02=0，RUN 到有输出，把 F0-17 / F0-18 改小到 2s；场景 URL 末尾加 ?debug=1 再刷新，让 __dtVfdDrive 可用。</li><li>按 MF.K，立刻看面板 FWD/REV 丝印互换；?debug=1 下看 __dtVfdDrive：targetDirection 变 -1、direction 仍是 1、reversing=true。</li><li>连续看 hz 下降，等归零后 direction 才翻转；比较相邻两次采样的 fanAngle 增量由负变正、beltPhase 增量由正变负，不看绝对数值。</li></ol>
-<p style="margin:6px 0"><b>预期现象</b>　换向期间仍按原方向减速；归零后才翻转并反向加速；面板丝印指令下达即互换，3D 用的是实际输出方向。</p>
-<p style="margin:6px 0"><b>观察窗口</b>　FWD/REV 丝印、3D 转向、?debug=1 下的 __dtVfdDrive.direction / targetDirection / reversing / hz</p>
-<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　面板丝印显示目标方向，3D 用实际输出方向 runDirection；别在减速阶段就断言反向。</p>
-</article>
-<article id="lab17" style="background:#fff;border:1px solid var(--line);border-left:4px solid #BA7517;border-radius:10px;padding:16px 20px;margin-bottom:14px">
-<h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 17　端子点动：FJOG / RJOG <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 手动 + 仿真 模式</span></h3>
-<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　4 端子命令方式四档总览、5 改端子功能：交换方向与多段端子</p>
-<p style="margin:6px 0"><b>目的</b>　学会把 DI 配成功能 4/5，用点动命令让输出频率被限制在 5Hz 以内。</p>
-<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>停机后进 L2：F0-02=1，把 F4-00 改成 4（正转点动）、F4-01 改成 5（反转点动），OK 保存、两次 PRG 回主显。悬停 DI1/DI2，title 应显示「正转点动」「反转点动」。</li><li>合住 DI1 不放，看 FWD 亮、主显上升但最多约 5Hz；松开 DI1，看主显按 F0-18 降回 0。</li><li>改合住 DI2 不放，看 REV 亮、主显同样被限制在 5Hz；松开停机。</li></ol>
-<p style="margin:6px 0"><b>预期现象</b>　点动命令优先于普通正反转；FJOG/RJOG 的目标频率取 min(5Hz, 当前目标频率)，松开即按 F0-18 减速停机。</p>
-<p style="margin:6px 0"><b>观察窗口</b>　DI1/DI2 按钮 title、FWD/REV 丝印、主显输出频率、3D 风扇低速转动</p>
-<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　点动靠电平保持，松开就停；F0-02=1 时不要按面板 RUN，运行命令来自 DI。</p>
 </article>
 <article id="lab18" style="background:#fff;border:1px solid var(--line);border-left:4px solid #BA7517;border-radius:10px;padding:16px 20px;margin-bottom:14px">
 <h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 18　DO 状态、故障与只读监视量 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 手动 + 仿真 模式</span></h3>
@@ -254,114 +173,35 @@ footer{color:var(--soft);font-size:12px;text-align:center;margin-top:26px}
 <p style="margin:6px 0"><b>观察窗口</b>　DO 只读徽标、data-dt-vfd-monitor、3000H / 7044H</p>
 <p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　这些监视量是固定系数近似（空载 15% 电流 + 负载率线性），不依赖 F1 铭牌参数，不是真实电机模型。</p>
 </article></section>
-<section id="grpD"><h2 style="color:#534AB7">D 类　外部 PLC 三协议（5 项）</h2><article id="lab19" style="background:#fff;border:1px solid var(--line);border-left:4px solid #534AB7;border-radius:10px;padding:16px 20px;margin-bottom:14px">
-<h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 19　AutoShop / Modbus TCP 读写 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 仿真 模式</span></h3>
-<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　10 外部 PLC 通信给定与状态回读</p>
-<p style="margin:6px 0"><b>目的</b>　用外部 PLC 程序通过 coils 与 15 个数值字控制变频器。</p>
-<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>连接预设选「PLC 仿真软件 (Modbus TCP :502)」或「汇川 H5U」，现场实物 PLC 请在连接面板填实际 IP。</li><li>PLC 程序写 coils 130~134（DI1~DI5），读 140~142。</li><li>写 2000H / 7310H / 1000H，读 3000H / 1001H / 1009H。</li></ol>
-<p style="margin:6px 0"><b>预期现象</b>　写入 DI 位组合后 1008H 位字同步（例 130/132/133 置位 → 0b01101=13）；变频器 DO 三路回写到 140~142。</p>
-<p style="margin:6px 0"><b>观察窗口</b>　网关连接提示、1008H / 1009H、PLC 在线表</p>
-<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　coils 130~134 是 PLC → 变频器的输入，140~142 是回读输出；方向不要写反。</p>
-</article>
-<article id="lab20" style="background:#fff;border:1px solid var(--line);border-left:4px solid #534AB7;border-radius:10px;padding:16px 20px;margin-bottom:14px">
-<h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 20　博途 / S7-PLCSIM 读写 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 仿真 模式</span></h3>
-<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　19 AutoShop / Modbus TCP 读写</p>
-<p style="margin:6px 0"><b>目的</b>　掌握 S7 M 区位与 MW 字通道的对应关系。</p>
-<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>连接预设选「S7-1200/1500 仿真」:102，rack 0 / slot 1。</li><li>PLC 程序写 M130.0~M134.0、读 M140.0~M142.0；数值字用 MW1000~MW1014。</li></ol>
-<p style="margin:6px 0"><b>预期现象</b>　点位表通过网关校验；本机无 PLCSIM 时连接层报「ISO 握手失败」，属预期，不是地址表错误。</p>
-<p style="margin:6px 0"><b>观察窗口</b>　网关连接提示、地址浮框 S7 列</p>
-<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　博途 CPU 属性要启用 PUT/GET；M 区字与位不要混用。</p>
-</article>
-<article id="lab21" style="background:#fff;border:1px solid var(--line);border-left:4px solid #534AB7;border-radius:10px;padding:16px 20px;margin-bottom:14px">
-<h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 21　GX Works2 / GX Simulator2 读写 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 仿真 模式</span></h3>
-<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　19 AutoShop / Modbus TCP 读写</p>
-<p style="margin:6px 0"><b>目的</b>　掌握三菱仿真档 Y/X 与 D 字通道。</p>
-<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>连接预设选「三菱 GX Simulator2 仿真」，逻辑站号填通信设置实用程序里已配置的编号。</li><li>PLC 程序写 Y0~Y4、读 X0~X2；数值字 D1000~D1014。</li></ol>
-<p style="margin:6px 0"><b>预期现象</b>　仿真器无物理刷新，Y/X 可写；本机未配置逻辑站时连接层报 Open failed，属预期。</p>
-<p style="margin:6px 0"><b>观察窗口</b>　连接提示「逻辑站 N」、地址浮框三菱列</p>
-<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　MX Component 链路里填 IP 不生效；逻辑站号必须与实用程序一致，默认 0 不是通用值。</p>
-</article>
-<article id="lab22" style="background:#fff;border:1px solid var(--line);border-left:4px solid #534AB7;border-radius:10px;padding:16px 20px;margin-bottom:14px">
-<h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 22　实物档统一 M 区 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 仿真 模式</span></h3>
-<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　21 GX Works2 / GX Simulator2 读写</p>
-<p style="margin:6px 0"><b>目的</b>　理解为什么实物 PLC 无实际接线时必须用 M 区。</p>
-<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>连接预设选三菱，把「连接目标」切到「实体 FX3U / FX5U · M 区」。</li><li>对照地址浮框，确认输入/输出列都变成 M100~/M130~ 风格，本设备用 M130~M134 / M140~M142。</li></ol>
-<p style="margin:6px 0"><b>预期现象</b>　同一段速程序在实物档下点位自动换成 M 区；FX3U（GX Works2）与 FX5U（GX Works3）各需一套工程。</p>
-<p style="margin:6px 0"><b>观察窗口</b>　连接目标下拉、地址对照表</p>
-<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　真实 PLC 的 X 会被 END 后物理 I/O 刷新覆盖、Y 被程序输出刷新覆盖，上位机写 X/Y 无效。</p>
-</article>
-<article id="lab23" style="background:#fff;border:1px solid var(--line);border-left:4px solid #534AB7;border-radius:10px;padding:16px 20px;margin-bottom:14px">
-<h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 23　三协议点位对照 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 仿真 模式</span></h3>
-<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　19 AutoShop / Modbus TCP 读写、20 博途 / S7-PLCSIM 读写、21 GX Works2 / GX Simulator2 读写</p>
-<p style="margin:6px 0"><b>目的</b>　同一段速逻辑分别接三种外部 PLC，只对照点位写法，不重复切换给定源（切换见实验 27）。</p>
-<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>保持 F0-02=2、F0-03=9，用同一段速逻辑分别跑 Modbus TCP / S7 / 三菱：写运行命令、频率给定，读状态字与 DI 位字。</li><li>把三种协议的地址填进同一张对照表：DI 输入 coils 130~134 / M130.0~M134.0 / Y0~Y4，DO 回读 140~142 / M140.0~M142.0 / X0~X2，数值字 1000H / MW1000 / D1000 起。</li><li>逐一核对主显输出频率与 3D 转速；三种协议下行为应一致，差异只在 PLC 侧点位。</li></ol>
-<p style="margin:6px 0"><b>预期现象</b>　三种协议下变频器行为一致：同一控制字得到同一频率、同一 DO 回读；差异只在地址写法。给定源切换是实验 27 的内容，本实验不重复。</p>
-<p style="margin:6px 0"><b>观察窗口</b>　三协议地址浮框、1008H / 3000H 回读、主显输出频率</p>
-<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　实物档 X/Y 会被物理 I/O 刷新覆盖，用 M 区；博途要启用 PUT/GET，三菱要配逻辑站号。</p>
-</article></section>
-<section id="grpE"><h2 style="color:#993C1D">E 类　DI/AI 端子控制（4 项）</h2><article id="lab24" style="background:#fff;border:1px solid var(--line);border-left:4px solid #993C1D;border-radius:10px;padding:16px 20px;margin-bottom:14px">
-<h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 24　两线式2：PLC 运行端子与方向端子 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 仿真 模式</span></h3>
-<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　4 端子命令方式四档总览、14 两线式1 的禁止态与方向</p>
-<p style="margin:6px 0"><b>目的</b>　用外部 PLC 数字量输出验证两线式2：DI1 只管运行、DI2 只管方向，不重复实验 14 的两线式1 禁止态。</p>
-<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>停机后进 L2：F0-02=1、F4-11=1（两线式2），DI1 保持功能 1（运行）、DI2 保持功能 2（方向）；OK 保存、两次 PRG 回主显。连接外部 PLC 仿真软件或实物 PLC。</li><li>PLC 写 coils 130（DI1）/ 131（DI2）：先全断（停机），再只合 DI1（正转运行），再 DI1+DI2 都合（反转运行），最后只断 DI1（停机）。</li><li>每步读 1008H DI 位字，对照面板 RUN / FWD / REV 丝印与 3D 风扇转向。</li></ol>
-<p style="margin:6px 0"><b>预期现象</b>　DI1 断时一律停机；DI1 合、DI2 断时正转；DI1 与 DI2 都合时反转。两线式2 的双合是正常反转，不是禁止态；禁止态双合停机是实验 14 的两线式1。</p>
-<p style="margin:6px 0"><b>观察窗口</b>　1008H DI 位字、FWD/REV 丝印、3D 风扇转速</p>
-<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　两线式2 的运行权只归 DI1，只合 DI2 不会运行；两线式1 与此不同，别把两档真值表混用。</p>
-</article>
-<article id="lab25" style="background:#fff;border:1px solid var(--line);border-left:4px solid #993C1D;border-radius:10px;padding:16px 20px;margin-bottom:14px">
-<h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 25　AI1 / AI2 模拟量频率给定 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 仿真 模式</span></h3>
-<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　9 AI 模拟量给定</p>
-<p style="margin:6px 0"><b>目的</b>　用外部 PLC 模拟量输出接 AI 端子给频率。</p>
-<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>停机后进 L2 设 F0-03=2（AI1）或 3（AI2），F0-02 保持 1；两次 PRG 回主显。</li><li>先合 DI1（默认正转）给运行命令；AI1 由 PLC 写 100AH=500（5.0V）或拖面板 AI1 滑块，AI2 只能拖面板滑块并切 0~10V / 0~20mA 档。</li><li>看主显升到 25Hz：AI1 5.0V 或 AI2 5.0V / 10mA 都对应半速；AI1 时 100AH 行同步，AI2 看面板 AI2 读数。</li></ol>
-<p style="margin:6px 0"><b>预期现象</b>　目标频率 = |AI| / 满量程 × F0-10：AI1 5.0V → 25Hz（取绝对值）；AI2 5.0V / 10mA → 25Hz。网关没有 AI2 写入字，AI2 只能面板给定。</p>
-<p style="margin:6px 0"><b>观察窗口</b>　AI1/AI2 读数、100AH（仅 AI1）、主显输出频率</p>
-<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　AI1 是 -10~10V 双极性，负电压给频率绝对值；方向由 FWD/REV 端子决定，不是由 AI 极性决定。</p>
-</article>
-<article id="lab26" style="background:#fff;border:1px solid var(--line);border-left:4px solid #993C1D;border-radius:10px;padding:16px 20px;margin-bottom:14px">
-<h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 26　PLC 写 DI 位组合选段 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 仿真 模式</span></h3>
-<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　7 DI 多段速 8 段、8 FC 段速成为真值、19 AutoShop / Modbus TCP 读写</p>
-<p style="margin:6px 0"><b>目的</b>　用 PLC 写 DI 位组合选段，核对 1008H 回读与段号；面板改 FC 值的操作见实验 8，这里不重复。</p>
-<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>按实验 7 配好功能码：F0-02=1、F0-03=6，DI1~DI3 为 12/13/14、DI4=1 给运行。PLC 保持 DI4 合，依次写 DI1~DI3 的 000~111，读 1008H 位字并对照段 0~7 与 FC-00~FC-07（默认 0/10/20/30/40/50/35/25Hz）。</li><li>停在段 6（DI2+DI3 合，1008H 位字 0b00110=6，FC-06=70%），停机后进 L2 把 F0-10 从 50 改成 60，再合 DI4，看主显从 35Hz 变 42Hz。</li><li>断开 DI4 停机，读 1008H 与 3000H，确认 DI 位字清零、运行状态回到停机。</li></ol>
-<p style="margin:6px 0"><b>预期现象</b>　1008H 位字与 PLC 写入的 DI 组合逐位一致；段 6 在 F0-10=50 时为 70%×50=35Hz，改成 60 后为 42Hz。FC 百分比改值见实验 8。</p>
-<p style="margin:6px 0"><b>观察窗口</b>　段速标签、1008H DI 位字、主显输出频率、3D</p>
-<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　段位端子必须是功能 12~14，运行命令另用功能 1 端子；PLC 只写输入 coils 130~134，140~142 是变频器回读。</p>
-</article>
-<article id="lab27" style="background:#fff;border:1px solid var(--line);border-left:4px solid #993C1D;border-radius:10px;padding:16px 20px;margin-bottom:14px">
-<h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 27　通信给定与端子给定对照 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 仿真 模式</span></h3>
-<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　6 四种给定切换、10 外部 PLC 通信给定与状态回读、24 两线式2：PLC 运行端子与方向端子</p>
-<p style="margin:6px 0"><b>目的</b>　分清 F0-02 / F0-03 的给定来源，避免两个控制源抢运行权。</p>
-<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>先设 F0-02=2、F0-03=9 用 Modbus TCP 通信给定跑一次。</li><li>再设 F0-02=1、F0-03=2 用默认 DI1 正转 + AI1 端子给定跑一次，对比运行权与频率来源。</li><li>每次切换前先停机，切换后读 3000H / 1001H / 1009H 与面板主显。</li></ol>
-<p style="margin:6px 0"><b>预期现象</b>　通信档由 2000H/7310H 决定运行与频率；端子档由 DI1 正转 / AI1 决定，通信控制字不再抢运行权；两档的 DO 回读一致。</p>
-<p style="margin:6px 0"><b>观察窗口</b>　F0-02 / F0-03 当前值、3000H / 1001H、面板主显</p>
-<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　F0-02 / F0-03 未标停机锁定，运行中也能改；但切换前先停机，避免两种给定同时作用时看不清现象。</p>
-</article></section>
-<section id="grpF"><h2 style="color:#5F5E5A">F 类　平台与安全（3 项）</h2><article id="lab28" style="background:#fff;border:1px solid var(--line);border-left:4px solid #5F5E5A;border-radius:10px;padding:16px 20px;margin-bottom:14px">
-<h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 28　主控—观众只读跟随 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 平台 模式</span></h3>
-<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　3 面板 RUN/STOP 与预置频率</p>
-<p style="margin:6px 0"><b>目的</b>　验证 LAN 观众自动跟随、只读、零上行。</p>
-<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>装软件的机器开 http://127.0.0.1:5201/ 作为主控，进 MD520 场景。</li><li>另一台设备用界面底部显示的局域网 IP 访问，不做任何点击。</li><li>主控改参数/按 RUN，观察观众端数值与 3D。</li></ol>
-<p style="margin:6px 0"><b>预期现象</b>　观众端无角色页、无房间码；键盘/DI/AI 全部 disabled；数值随主控快照更新；观众不建 PLC 通道。</p>
-<p style="margin:6px 0"><b>观察窗口</b>　观众端面板、:5201 界面底部 IP、中继快照</p>
-<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　同一时刻只允许一个主控上报；第二个主控会被拒，关闭多余主控页面即可。</p>
-</article>
-<article id="lab29" style="background:#fff;border:1px solid var(--line);border-left:4px solid #5F5E5A;border-radius:10px;padding:16px 20px;margin-bottom:14px">
-<h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 29　拓扑与 P0 安全认知 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 平台 模式</span></h3>
-<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　10 外部 PLC 通信给定与状态回读</p>
-<p style="margin:6px 0"><b>目的</b>　理解教学交付拓扑、回环绑定与出站白名单。</p>
-<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>看 start:lab 启动日志，确认只有 Web :5201、PLC 网关 :8081、状态中继 :8082 三个服务。</li><li>确认只有 :5201 对外，8081 / 8082 绑 127.0.0.1，仿真模式连外部 PLC 仿真软件或实物 PLC。</li><li>查 DT_PLC_HOSTS 默认值与每次重签的内部 token。</li></ol>
-<p style="margin:6px 0"><b>预期现象</b>　教学交付不启动任何内置虚拟 PLC；内置靶机仅在 npm run start:devlab 开发模式下启用，供帧级验收脚本复跑。接实体 PLC 需在 DT_PLC_HOSTS 显式放行。</p>
-<p style="margin:6px 0"><b>观察窗口</b>　启动日志、lab-info.json、security-check 运行态自检</p>
-<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　不要为图方便把内部口改成 0.0.0.0；端口漂移会触发 assertInternalPorts 拒绝启动。</p>
-</article>
-<article id="lab30" style="background:#fff;border:1px solid var(--line);border-left:4px solid #5F5E5A;border-radius:10px;padding:16px 20px;margin-bottom:14px">
+<section id="grpF"><h2 style="color:#5F5E5A">F 类　平台与安全（1 项）</h2><article id="lab30" style="background:#fff;border:1px solid var(--line);border-left:4px solid #5F5E5A;border-radius:10px;padding:16px 20px;margin-bottom:14px">
 <h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 30　教学近似边界识别 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 综合 模式</span></h3>
-<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　11 固定斜坡与频率上限、26 PLC 写 DI 位组合选段</p>
+<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　11 固定斜坡与频率上限、12 五种控制方式总览</p>
 <p style="margin:6px 0"><b>目的</b>　分清哪些参数改了真有效果、哪些只存值，避免把教学模型当真机。</p>
 <p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>打开教学手册第 3/4 章，对照「生效 / 仅显示」列。</li><li>挑 F0-17、FC-02、F4-00、F4-11、F0-03、FD-01 各改一次，记录有无现象。</li><li>总结哪些参数真正改变运行、哪些只影响显示，理解教学子集的五种控制边界。</li></ol>
 <p style="margin:6px 0"><b>预期现象</b>　F0-17 / FC-02 / F4-00 / F4-11 都有现象；F0-03 只有 0/2/3/6/9 有对应给定，4/5/7/8 在本教学子集回落到 F0-08（仅存值）；FD-01 只改状态行显示；没有矢量算法、直流制动与电机辨识。</p>
 <p style="margin:6px 0"><b>观察窗口</b>　教学手册参数表、面板与 3D</p>
 <p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　09 参数手册抽取失败，未收录的码不猜默认值；参数/故障码都是教学子集。</p>
 </article></section>
+<h2 id="appendix">附录：拓展实验（18 项）</h2>
+<p class="notice">正文只保留一次实验课能做完的 12 项核心实验。下表是原有拓展实验的索引：编号不变，只列目的，不展开操作步骤；需要在场景里做时，可按编号查阅生成源 <code>generate-lab-guide.cjs</code> 中对应条目，或按编号顺序自行安排第二次课。</p>
+<table><tr><th>编号</th><th>实验名称</th><th>类别</th><th>所需模式</th><th>目的</th></tr><tr><td class="num">4</td><td>端子命令方式四档总览</td><td>面板与菜单</td><td>手动</td><td>认识 F4-11 四种端子命令方式，理解端子角色由参数而非 DI 编号决定。</td></tr>
+<tr><td class="num">5</td><td>改端子功能：交换方向与多段端子</td><td>面板与菜单</td><td>手动</td><td>掌握 F4-00~F4-04 决定 DI 角色，验证端子没有写死的身份。</td></tr>
+<tr><td class="num">8</td><td>FC 段速成为真值</td><td>给定与频率</td><td>手动</td><td>验证段速不是硬编码 Hz 表，而是 FC 百分比 × F0-10。</td></tr>
+<tr><td class="num">13</td><td>减速停机与固定斜坡标尺</td><td>停机方向与状态</td><td>手动</td><td>理解教学子集的停机行为：按 F0-18 减速，标尺固定取 F0-10。</td></tr>
+<tr><td class="num">15</td><td>三线式启动上升沿</td><td>停机方向与状态</td><td>手动 + 仿真</td><td>理解三线式需要常闭允许端子，且启动信号取上升沿。</td></tr>
+<tr><td class="num">16</td><td>MF.K 固定方向与 3D 换向过程</td><td>停机方向与状态</td><td>手动</td><td>掌握 MF.K 固定作面板命令源下的方向切换，观察先减速再反向加速。</td></tr>
+<tr><td class="num">17</td><td>端子点动：FJOG / RJOG</td><td>停机方向与状态</td><td>手动 + 仿真</td><td>学会把 DI 配成功能 4/5，用点动命令让输出频率被限制在 5Hz 以内。</td></tr>
+<tr><td class="num">19</td><td>AutoShop / Modbus TCP 读写</td><td>外部 PLC 三协议</td><td>仿真</td><td>用外部 PLC 程序通过 coils 与 15 个数值字控制变频器。</td></tr>
+<tr><td class="num">20</td><td>博途 / S7-PLCSIM 读写</td><td>外部 PLC 三协议</td><td>仿真</td><td>掌握 S7 M 区位与 MW 字通道的对应关系。</td></tr>
+<tr><td class="num">21</td><td>GX Works2 / GX Simulator2 读写</td><td>外部 PLC 三协议</td><td>仿真</td><td>掌握三菱仿真档 Y/X 与 D 字通道。</td></tr>
+<tr><td class="num">22</td><td>实物档统一 M 区</td><td>外部 PLC 三协议</td><td>仿真</td><td>理解为什么实物 PLC 无实际接线时必须用 M 区。</td></tr>
+<tr><td class="num">23</td><td>三协议点位对照</td><td>外部 PLC 三协议</td><td>仿真</td><td>同一段速逻辑分别接三种外部 PLC，只对照点位写法，不重复切换给定源（切换见实验 27）。</td></tr>
+<tr><td class="num">24</td><td>两线式2：PLC 运行端子与方向端子</td><td>DI/AI 端子控制</td><td>仿真</td><td>用外部 PLC 数字量输出验证两线式2：DI1 只管运行、DI2 只管方向，不重复实验 14 的两线式1 禁止态。</td></tr>
+<tr><td class="num">25</td><td>AI1 / AI2 模拟量频率给定</td><td>DI/AI 端子控制</td><td>仿真</td><td>用外部 PLC 模拟量输出接 AI 端子给频率。</td></tr>
+<tr><td class="num">26</td><td>PLC 写 DI 位组合选段</td><td>DI/AI 端子控制</td><td>仿真</td><td>用 PLC 写 DI 位组合选段，核对 1008H 回读与段号；面板改 FC 值的操作见实验 8，这里不重复。</td></tr>
+<tr><td class="num">27</td><td>通信给定与端子给定对照</td><td>DI/AI 端子控制</td><td>仿真</td><td>分清 F0-02 / F0-03 的给定来源，避免两个控制源抢运行权。</td></tr>
+<tr><td class="num">28</td><td>主控—观众只读跟随</td><td>平台与安全</td><td>平台</td><td>验证 LAN 观众自动跟随、只读、零上行。</td></tr>
+<tr><td class="num">29</td><td>拓扑与 P0 安全认知</td><td>平台与安全</td><td>平台</td><td>理解教学交付拓扑、回环绑定与出站白名单。</td></tr></table>
 <h2>通用观察窗口</h2>
 <table><tr><th>窗口</th><th>看什么</th></tr>
 <tr><td>面板</td><td>主/辅显示、FWD/REV 丝印、DO 只读徽标、485 状态行、输出电流/功率</td></tr>
@@ -369,6 +209,6 @@ footer{color:var(--soft);font-size:12px;text-align:center;margin-top:26px}
 <tr><td>状态口</td><td>外部 PLC 在线表、连接面板的「已连接」提示、网关读写结果；教学交付不提供内置虚拟 PLC 状态口</td></tr>
 <tr><td>帧级探针</td><td>485 帧级、布尔链路、主探针 / 三接口专项 / 方向专项 CDP 验收脚本</td></tr></table>
 <h2>建议课时顺序</h2>
-<p>入门：实验 1~5（面板与菜单）→ 6~12（给定与频率，含外部 PLC 通信给定）；进阶：13~18（停机、方向、状态）；综合：19~23（外部 PLC 三协议）→ 24~27（DI/AI 端子控制）→ 28~30（平台与边界）。配套参考《MD520教学手册.html》。</p>
-<footer>MD520 虚拟变频器实验指导书 · 由 generate-lab-guide.cjs 从源码生成 · 30 个实验</footer>
+<p>一次课按编号顺序做正文 12 项：1→2→3（面板与菜单）→ 6→7（给定与多段速）→ 9→10→11→12（模拟量、通信、斜坡与总览）→ 14（端子真值表）→ 18（状态与监视量）→ 30（教学边界）。第二次课或按现场设备再从附录挑三协议、端子细节与平台项。配套参考《MD520教学手册.html》。</p>
+<footer>MD520 虚拟变频器实验指导书 · 由 generate-lab-guide.cjs 从源码生成 · 核心 12 项 + 拓展 18 项</footer>
 </div></body></html>

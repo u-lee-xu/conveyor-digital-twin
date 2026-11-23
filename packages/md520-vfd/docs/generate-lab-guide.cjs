@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 生成《MD520 虚拟变频器实验指导书》自包含 HTML（30 个实验）。
+ * 生成《MD520 虚拟变频器实验指导书》自包含 HTML（正文 12 项核心 + 附录 18 项拓展）。
  * 参数默认值从 src/vfd/md520Spec.ts 读取，避免指导书与代码脱节。
  *
  * 用法：node packages/md520-vfd/docs/generate-lab-guide.cjs
@@ -256,13 +256,23 @@ const LABS = [
  * 面板/菜单 → 端子基础 → 给定与斜坡 → 多段速 → 通信/外部 PLC → 平台。
  */
 const PRE = {
-  1: [], 2: [1], 3: [1], 4: [1, 2], 5: [4], 6: [1, 3, 4],
-  7: [4, 5, 6], 8: [7], 9: [3, 6], 10: [6], 11: [3], 12: [1, 2, 6],
-  13: [3, 11], 14: [4, 5], 15: [4, 14], 16: [3, 13], 17: [4, 5],
+  1: [], 2: [1], 3: [1], 4: [1, 2], 5: [4], 6: [1, 3],
+  7: [6], 8: [7], 9: [3, 6], 10: [6], 11: [3], 12: [1, 2, 6, 7],
+  13: [3, 11], 14: [6], 15: [4, 14], 16: [3, 13], 17: [4, 5],
   18: [3, 10], 19: [10], 20: [19], 21: [19], 22: [21], 23: [19, 20, 21],
-  24: [4, 14], 25: [9], 26: [7, 8, 19], 27: [6, 10, 24], 28: [3], 29: [10], 30: [11, 26],
+  24: [4, 14], 25: [9], 26: [7, 8, 19], 27: [6, 10, 24], 28: [3], 29: [10], 30: [11, 12],
 };
 LABS.forEach((l) => { l.pre = PRE[l.n] ?? []; });
+
+/**
+ * 一次 2~3 小时实验课的核心 12 项：五种控制方式各跑一次，加斜坡/监视量/边界。
+ * 编号沿用旧版不重排；其余 18 项压缩进打印版附录，正文不再展开步骤。
+ * 核心实验的前置只在核心内闭环，做核心时不会被迫跳去附录。
+ */
+const CORE = [1, 2, 3, 6, 7, 9, 10, 11, 12, 14, 18, 30];
+const CORE_SET = new Set(CORE);
+const coreLabs = LABS.filter((l) => CORE_SET.has(l.n));
+const appendixLabs = LABS.filter((l) => !CORE_SET.has(l.n));
 
 const GROUPS = {
   A: '面板与菜单', B: '给定与频率', C: '停机方向与状态',
@@ -273,7 +283,7 @@ const GROUP_COLOR = { A: '#185FA5', B: '#0F6E56', C: '#BA7517', D: '#534AB7', E:
 const preText = (l) => (l.pre.length
   ? l.pre.map((n) => `${n} ${LABS.find((x) => x.n === n)?.name ?? ''}`).join('、')
   : '—');
-const quickRows = LABS.map((l) => `<tr><td class="num">${l.n}</td><td><a href="#lab${l.n}">${esc(l.name)}</a></td><td>${GROUPS[l.g]}</td><td>${esc(l.mode)}</td><td>${esc(preText(l))}</td></tr>`).join('\n');
+const quickRows = coreLabs.map((l) => `<tr><td class="num">${l.n}</td><td><a href="#lab${l.n}">${esc(l.name)}</a></td><td>${GROUPS[l.g]}</td><td>${esc(l.mode)}</td><td>${esc(preText(l))}</td></tr>`).join('\n');
 
 /** 入门对照表：文档代号 ↔ 键帽符号 ↔ 位置 ↔ 作用，三份产物同源 */
 const keyRows = KEY_GUIDE.map((k) => `<tr><td><code>${esc(k.code)}</code></td><td style="text-align:center;font-size:15px">${esc(k.face)}</td><td>${esc(k.name)}</td><td>${esc(k.where)}</td><td>${esc(k.role)}</td></tr>`).join('\n');
@@ -281,8 +291,8 @@ const modeRows = MODE_GUIDE.map((m) => `<tr><td><b>${esc(m.mode)}</b></td><td>${
 const menuRows = MENU_GUIDE.map((m) => `<tr><td><b>${esc(m.level)}</b></td><td>${esc(m.reach)}</td><td>${esc(m.see)}</td><td>${esc(m.move)}</td></tr>`).join('\n');
 const areaRows = AREA_GUIDE.map((a) => `<tr><td><b>${esc(a.area)}</b></td><td>${esc(a.where)}</td><td>${esc(a.see)}</td><td>${esc(a.switch)}</td></tr>`).join('\n');
 
-const sections = Object.keys(GROUPS).map((g) => {
-  const cards = LABS.filter((l) => l.g === g).map((l) => `<article id="lab${l.n}" style="background:#fff;border:1px solid var(--line);border-left:4px solid ${GROUP_COLOR[g]};border-radius:10px;padding:16px 20px;margin-bottom:14px">
+const sections = Object.keys(GROUPS).filter((g) => coreLabs.some((l) => l.g === g)).map((g) => {
+  const cards = coreLabs.filter((l) => l.g === g).map((l) => `<article id="lab${l.n}" style="background:#fff;border:1px solid var(--line);border-left:4px solid ${GROUP_COLOR[g]};border-radius:10px;padding:16px 20px;margin-bottom:14px">
 <h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 ${l.n}　${esc(l.name)} <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ ${esc(l.mode)} 模式</span></h3>
 ${l.pre.length ? `<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　${esc(preText(l))}</p>` : ''}
 <p style="margin:6px 0"><b>目的</b>　${esc(l.goal)}</p>
@@ -291,8 +301,14 @@ ${l.pre.length ? `<p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置
 <p style="margin:6px 0"><b>观察窗口</b>　${esc(l.watch)}</p>
 <p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　${esc(l.trap)}</p>
 </article>`).join('\n');
-  return `<section id="grp${g}"><h2 style="color:${GROUP_COLOR[g]}">${g} 类　${GROUPS[g]}（${LABS.filter((l) => l.g === g).length} 项）</h2>${cards}</section>`;
+  return `<section id="grp${g}"><h2 style="color:${GROUP_COLOR[g]}">${g} 类　${GROUPS[g]}（${coreLabs.filter((l) => l.g === g).length} 项）</h2>${cards}</section>`;
 }).join('\n');
+
+/** 拓展实验只压缩列出编号/名称/类别/模式/目的，不展开步骤，避免正文过长 */
+const appendixRows = appendixLabs.map((l) => `<tr><td class="num">${l.n}</td><td>${esc(l.name)}</td><td>${GROUPS[l.g]}</td><td>${esc(l.mode)}</td><td>${esc(l.goal)}</td></tr>`).join('\n');
+const appendixSection = `<h2 id="appendix">附录：拓展实验（${appendixLabs.length} 项）</h2>
+<p class="notice">正文只保留一次实验课能做完的 ${coreLabs.length} 项核心实验。下表是原有拓展实验的索引：编号不变，只列目的，不展开操作步骤；需要在场景里做时，可按编号查阅生成源 <code>generate-lab-guide.cjs</code> 中对应条目，或按编号顺序自行安排第二次课。</p>
+<table><tr><th>编号</th><th>实验名称</th><th>类别</th><th>所需模式</th><th>目的</th></tr>${appendixRows}</table>`;
 
 const html = `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -325,13 +341,13 @@ footer{color:var(--soft);font-size:12px;text-align:center;margin-top:26px}
 <body><div class="wrap">
 <header>
 <h1>MD520 虚拟变频器实验指导书</h1>
-<p>共 <b>${LABS.length}</b> 个实验，分 6 类。每个实验给出目的、操作步骤、预期现象（带具体数值）、观察窗口与易错点。参数默认值由 <code>generate-lab-guide.cjs</code> 从 <code>md520Spec.ts</code> 读取，参数变动后重跑脚本即同步。</p>
+<p>正文是 <b>${coreLabs.length}</b> 项核心实验（一次 2~3 小时实验课可完成），每项给出目的、操作步骤、预期现象（带具体数值）、观察窗口与易错点；另有 <b>${appendixLabs.length}</b> 项拓展实验压缩列在文末附录。参数默认值由 <code>generate-lab-guide.cjs</code> 从 <code>md520Spec.ts</code> 读取，参数变动后重跑脚本即同步。</p>
 <p class="notice"><b>教学边界</b>：变频器是教学子集，不是真机。矢量控制、直流制动电流闭环、电机辨识均不做；24 个教学参数围绕五种控制方式，改值即有对应现象或显示变化。仿真模式一律连接外部 PLC 编程软件的 simulator 或实物 PLC：用 Modbus TCP 通信控制（F0-02=2 / F0-03=9），或用 DI/AI 端子接线控制（F0-02=1）。内置虚拟 PLC 不是教学交付内容，只在开发 / 验收模式下启用。</p>
 </header>
-<nav><a href="#start">开始之前</a>${Object.keys(GROUPS).map((g) => `<a href="#grp${g}">${g} ${GROUPS[g]}</a>`).join('')}</nav>
+<nav><a href="#start">开始之前</a>${Object.keys(GROUPS).filter((g) => coreLabs.some((l) => l.g === g)).map((g) => `<a href="#grp${g}">${g} ${GROUPS[g]}</a>`).join('')}<a href="#appendix">拓展实验附录</a></nav>
 <section id="start">
 <h2>开始之前：先认清面板和模式</h2>
-<p>实验步骤里写的 <code>PRG</code> / <code>OK</code> 是按键代号，面板键帽上印的却是符号（比如 <code>PRG</code> 键印的是 ↩）。把鼠标移到按键上，悬停提示会同时显示代号、符号和中文名，例如「PRG ↩ · 编程/返回键」。下面四张表先看一遍，后面 30 个实验就能对上号。</p>
+<p>实验步骤里写的 <code>PRG</code> / <code>OK</code> 是按键代号，面板键帽上印的却是符号（比如 <code>PRG</code> 键印的是 ↩）。把鼠标移到按键上，悬停提示会同时显示代号、符号和中文名，例如「PRG ↩ · 编程/返回键」。下面四张表先看一遍，后面 12 项核心实验就能对上号。</p>
 <h3>1　两种运行模式：实验里的「手动 / 仿真」是什么意思</h3>
 <table><tr><th>模式</th><th>是什么</th><th>怎么进入</th></tr>${modeRows}</table>
 <h3>2　面板 10 键对照：代号 ↔ 键帽 ↔ 位置</h3>
@@ -344,9 +360,10 @@ footer{color:var(--soft);font-size:12px;text-align:center;margin-top:26px}
 <table><tr><th>显示区</th><th>位置</th><th>平时看什么</th><th>当前区指示</th></tr>${areaRows}</table>
 </section>
 <h2>实验速查表</h2>
-<p>实验编号保持不变，方便与旧版对照；「前置实验」列给出必须先做的实验，按编号从小到大即可顺着做。功能相近的实验已合并或改换观察角度，例如实验 14 看两线式1 禁止态、实验 24 看两线式2 运行/方向分端子，实验 23 只做三协议点位对照、给定源切换放在实验 27。</p>
+<p>只列正文的 ${coreLabs.length} 项核心实验，编号保持不变；「前置实验」列给出必须先做的实验，且只指向核心项，按编号从小到大即可顺着做完。相近实验已改换观察角度：实验 14 看两线式1 禁止态，两线式2 与三协议点位对照分别移到附录实验 24、23。</p>
 <table><tr><th>编号</th><th>实验名称</th><th>类别</th><th>所需模式</th><th>前置实验</th></tr>${quickRows}</table>
 ${sections}
+${appendixSection}
 <h2>通用观察窗口</h2>
 <table><tr><th>窗口</th><th>看什么</th></tr>
 <tr><td>面板</td><td>主/辅显示、FWD/REV 丝印、DO 只读徽标、485 状态行、输出电流/功率</td></tr>
@@ -354,8 +371,8 @@ ${sections}
 <tr><td>状态口</td><td>外部 PLC 在线表、连接面板的「已连接」提示、网关读写结果；教学交付不提供内置虚拟 PLC 状态口</td></tr>
 <tr><td>帧级探针</td><td>485 帧级、布尔链路、主探针 / 三接口专项 / 方向专项 CDP 验收脚本</td></tr></table>
 <h2>建议课时顺序</h2>
-<p>入门：实验 1~5（面板与菜单）→ 6~12（给定与频率，含外部 PLC 通信给定）；进阶：13~18（停机、方向、状态）；综合：19~23（外部 PLC 三协议）→ 24~27（DI/AI 端子控制）→ 28~30（平台与边界）。配套参考《MD520教学手册.html》。</p>
-<footer>MD520 虚拟变频器实验指导书 · 由 generate-lab-guide.cjs 从源码生成 · ${LABS.length} 个实验</footer>
+<p>一次课按编号顺序做正文 ${coreLabs.length} 项：1→2→3（面板与菜单）→ 6→7（给定与多段速）→ 9→10→11→12（模拟量、通信、斜坡与总览）→ 14（端子真值表）→ 18（状态与监视量）→ 30（教学边界）。第二次课或按现场设备再从附录挑三协议、端子细节与平台项。配套参考《MD520教学手册.html》。</p>
+<footer>MD520 虚拟变频器实验指导书 · 由 generate-lab-guide.cjs 从源码生成 · 核心 ${coreLabs.length} 项 + 拓展 ${appendixLabs.length} 项</footer>
 </div></body></html>
 `;
 
@@ -380,11 +397,13 @@ export interface LabEntry {
   watch: string;
   trap: string;
 }
-export const LAB_GROUP_ORDER: string[] = ${JSON.stringify(Object.keys(GROUPS))};
+export const LAB_GROUP_ORDER: string[] = ${JSON.stringify(Object.keys(GROUPS).filter((g) => coreLabs.some((l) => l.g === g)))};
 export const LAB_GROUPS: Record<string, string> = ${JSON.stringify(GROUPS, null, 2)};
 export const LAB_GROUP_COLOR: Record<string, string> = ${JSON.stringify(GROUP_COLOR, null, 2)};
 export const LAB_DEFAULTS: Record<string, number> = ${JSON.stringify(D, null, 2)};
-export const LABS: LabEntry[] = ${JSON.stringify(LABS, null, 2)};
+export const LABS: LabEntry[] = ${JSON.stringify(coreLabs, null, 2)};
+export interface AppendixEntry { g: string; n: number; name: string; mode: string; pre: number[]; goal: string }
+export const APPENDIX_LABS: AppendixEntry[] = ${JSON.stringify(appendixLabs.map((l) => ({ g: l.g, n: l.n, name: l.name, mode: l.mode, pre: l.pre, goal: l.goal })), null, 2)};
 export interface KeyGuideEntry { code: string; face: string; name: string; where: string; role: string }
 export interface ModeGuideEntry { mode: string; meaning: string; how: string }
 export interface MenuGuideEntry { level: string; reach: string; see: string; move: string }
@@ -404,4 +423,4 @@ fs.writeFileSync(webPath, html, 'utf8');
 console.log(`OK ${OUT}`);
 console.log(`OK ${tsPath}`);
 console.log(`OK ${webPath}`);
-console.log(`labs=${LABS.length} groups=${Object.keys(GROUPS).length} defaults F0-08=${D['F0-08']} F0-17=${D['F0-17']} F4-01=${D['F4-01']}`);
+console.log(`core=${coreLabs.length} appendix=${appendixLabs.length} groups=${Object.keys(GROUPS).length} defaults F0-08=${D['F0-08']} F0-17=${D['F0-17']} F4-01=${D['F4-01']}`);
