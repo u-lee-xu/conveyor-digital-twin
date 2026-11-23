@@ -195,8 +195,10 @@ describe('场景内实验指导抽屉', () => {
     expect(text(16)).toContain('?debug=1');
     expect(text(16)).not.toContain('-0.83');
     expect(text(17)).not.toContain('+0.023');
-    // 实验23/27：不再误称 F0-02 / F0-03 为停机更改参数
-    expect(text(23)).toContain('未标停机锁定');
+    // 实验23：只做三协议点位对照，不再重复实验27的给定源切换
+    expect(text(23)).toContain('不重复切换给定源');
+    expect(text(23)).not.toContain('从 9 改到 2');
+    // 实验27：不再误称 F0-02 / F0-03 为停机更改参数
     expect(text(27)).toContain('未标停机锁定');
     // 实验30：点明 F0-03 未实现档位
     expect(text(30)).toContain('4/5/7/8 在本教学子集回落到 F0-08');
@@ -206,5 +208,64 @@ describe('场景内实验指导抽屉', () => {
       expect(f).toContain('37.50Hz');
       expect(f).toContain('5.18A');
     }
+  });
+
+  it('前置关系：编号稳定、依赖只指向前面的实验、三处同源', () => {
+    expect(LABS.find((l) => l.n === 1)?.pre).toEqual([]);
+    expect(LABS.find((l) => l.n === 2)?.pre).toEqual([1]);
+    expect(LABS.find((l) => l.n === 8)?.pre).toEqual([7]);
+    expect(LABS.find((l) => l.n === 26)?.pre).toEqual([7, 8, 19]);
+    expect(LABS.find((l) => l.n === 30)?.pre).toEqual([11, 26]);
+    for (const l of LABS) {
+      expect(new Set(l.pre).size).toBe(l.pre.length);
+      for (const p of l.pre) {
+        expect(p).toBeGreaterThan(0);
+        expect(p).toBeLessThan(l.n);
+        expect(LABS.some((x) => x.n === p)).toBe(true);
+      }
+      if (l.n > 1) expect(l.pre.length).toBeGreaterThan(0);
+    }
+    expect(new Set(LABS.map((l) => l.name)).size).toBe(LABS.length);
+    expect(panel).toContain('lab.pre.length');
+    expect(panel).toContain('前置：');
+    expect(generated).toContain('pre: number[]');
+    for (const token of ['前置实验', 'const PRE', '<b>前置</b>']) expect(generator).toContain(token);
+    for (const f of [docsHtml, webHtml]) {
+      expect(f).toContain('<th>前置实验</th>');
+      expect(f).toContain('<b>前置</b>');
+      expect(f).toContain('按编号从小到大即可顺着做');
+    }
+  });
+
+  it('相近实验改为不同观察角度，不再重复操作', () => {
+    const byN = (n: number) => LABS.find((l) => l.n === n);
+    const text = (n: number) => [byN(n)?.name, byN(n)?.goal, ...(byN(n)?.steps ?? []), byN(n)?.expect, byN(n)?.trap].join('\n');
+    expect(LABS.filter((l) => l.name.includes('正反转切换'))).toHaveLength(0);
+    expect(text(17)).toContain('端子点动：FJOG / RJOG');
+    expect(text(17)).toContain('F4-00 改成 4');
+    expect(text(17)).toContain('F4-01 改成 5');
+    expect(text(17)).toContain('5Hz');
+    expect(text(23)).toContain('三协议点位对照');
+    expect(text(24)).toContain('两线式2');
+    expect(text(24)).toContain('F4-11=1');
+    expect(text(24)).toContain('双合是正常反转');
+    expect(text(26)).toContain('PLC 写 DI 位组合选段');
+    expect(text(26)).toContain('0b00110=6');
+    expect(text(26)).toContain('42Hz');
+    expect(text(26)).toContain('FC 百分比改值见实验 8');
+    for (const f of [docsHtml, webHtml]) {
+      expect(f).toContain('端子点动：FJOG / RJOG');
+      expect(f).toContain('两线式2：PLC 运行端子与方向端子');
+      expect(f).toContain('PLC 写 DI 位组合选段');
+    }
+  });
+
+  it('长内容可滚动：抽屉有高度边界，步骤区独立滚动且底栏固定', () => {
+    for (const token of [
+      "bottom: 12", "maxHeight: '100%'", "overflow: 'hidden'",
+      'flexShrink: 0', 'data-dt-vfd-lab-card',
+      "flex: 1, minHeight: 0, overflowY: 'auto'", "overscrollBehavior: 'contain'",
+    ]) expect(panel).toContain(token);
+    expect(panel.indexOf('data-dt-vfd-lab-card')).toBeLessThan(panel.indexOf('上一个实验'));
   });
 });
