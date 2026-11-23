@@ -95,11 +95,11 @@ footer{color:var(--soft);font-size:12px;text-align:center;margin-top:26px}
 <article id="lab3" style="background:#fff;border:1px solid var(--line);border-left:4px solid #185FA5;border-radius:10px;padding:16px 20px;margin-bottom:14px">
 <h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 3　面板 RUN/STOP 与预置频率 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 手动 模式</span></h3>
 <p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　1 三级菜单读写参数</p>
-<p style="margin:6px 0"><b>目的</b>　理解面板命令源与加减速斜坡，建立频率与 3D 转速的对应关系。</p>
-<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>按 ↩ PRG 进 L1、OK 进 L2，用 △/▽ 依次看 F0-02=0（面板）、F0-03=0（数字设定）、F0-08=50.00、F0-17=20.0；两次 PRG 回主显。</li><li>按 ◇ RUN，主显从 0.00 往上走，每 1 秒记一次；到 F0-08 后按 ⊗ STOP，看主显按 F0-18 降回 0.00。</li><li>停机后进 L2 把 F0-17 改成 2s，OK 保存、两次 PRG 回主显；再按 RUN，每 1 秒记一次，3D 风扇、双滚筒、皮带条纹同步加快。</li></ol>
-<p style="margin:6px 0"><b>预期现象</b>　默认 20s 斜坡下 1 秒约升 2.5Hz、约 20 秒到 50Hz；改成 2s 后 1 秒约升 25Hz。3D 风扇、双滚筒、皮带条纹与频率牌同步。</p>
+<p style="margin:6px 0"><b>目的</b>　理解面板命令源，并把 F0-17（加速时间1）与 F0-18（减速时间1）当成一对观察：默认同为 20.0s，但分别设定、互不联动。</p>
+<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>按 ↩ PRG 进 L1、OK 进 L2，用 △/▽ 依次看 F0-02=0（面板）、F0-03=0（数字设定）、F0-08=50.00、F0-17=20.0（加速时间1）、F0-18=20.0（减速时间1）；两次 PRG 回主显。F0-17 只管 RUN 后的升速，F0-18 只管 STOP 与换向时的降速，默认一样但各占一行，改一个不会带着另一个变。</li><li>按 ◇ RUN，主显从 0.00 往上走，每 1 秒记一次；到 F0-08 后按 ⊗ STOP，看主显按 F0-18 降回 0.00（默认同为 20.0s，下降同样慢）。</li><li>停机后进 L2 把 F0-17 和 F0-18 都改成 2s，每项按 OK 保存、两次 PRG 回主显；再按 RUN，每 1 秒记一次约升 25Hz；按 STOP，看约 1 秒降 25Hz，3D 风扇、双滚筒、皮带条纹同步加快。</li></ol>
+<p style="margin:6px 0"><b>预期现象</b>　默认 20.0s 斜坡下 1 秒约升/降 2.5Hz、约 20 秒到 50Hz；两项成对改成 2s 后 1 秒约升/降 25Hz。3D 风扇、双滚筒、皮带条纹与频率牌同步。</p>
 <p style="margin:6px 0"><b>观察窗口</b>　主显输出频率、3D 风扇转速、皮带条纹位移</p>
-<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　斜坡时间是从 0 到最大频率的时间，不是到目标频率的时间。</p>
+<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　F0-17 管加速、F0-18 管减速，必须分别进 L2 改；只改 F0-17 时 STOP 仍按 20.0s 慢慢降，别以为两项联动。斜坡时间是从 0 到最大频率的时间，不是到目标频率的时间。</p>
 </article></section>
 <section id="grpB"><h2 style="color:#0F6E56">B 类　给定与频率（6 项）</h2><article id="lab6" style="background:#fff;border:1px solid var(--line);border-left:4px solid #0F6E56;border-radius:10px;padding:16px 20px;margin-bottom:14px">
 <h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 6　四种给定切换 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 手动 + 仿真 模式</span></h3>
@@ -140,11 +140,11 @@ footer{color:var(--soft);font-size:12px;text-align:center;margin-top:26px}
 <article id="lab11" style="background:#fff;border:1px solid var(--line);border-left:4px solid #0F6E56;border-radius:10px;padding:16px 20px;margin-bottom:14px">
 <h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 11　固定斜坡与频率上限 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 手动 模式</span></h3>
 <p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　3 面板 RUN/STOP 与预置频率</p>
-<p style="margin:6px 0"><b>目的</b>　用 F0-17/F0-18 设定加减速时间，理解 F0-10 是输出频率上限。</p>
-<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>默认 F0-17=20s、F0-18=20s、F0-10=50，按 RUN 后每 1 秒记一次，约升 2.5Hz。</li><li>停机后进 L2 把 F0-17 改成 10s，OK 保存、两次 PRG 回主显；再 RUN，1 秒约升 5Hz。</li><li>停机后进 L2 把 F0-10 改成 80、F0-08 改成 100，OK 保存、回主显；RUN 后看主显最多停在 80Hz。</li></ol>
-<p style="margin:6px 0"><b>预期现象</b>　默认 1 秒爬升 2.5Hz；F0-17=10s 后 1 秒爬升 5Hz；F0-10=80 时即使 F0-08=100，主显也停在 80Hz。斜坡只由 F0-17/F0-18 决定，没有基准档位切换。</p>
+<p style="margin:6px 0"><b>目的</b>　把 F0-17（加速）与 F0-18（减速）成对设定：默认同为 20.0s 但互不联动；同时理解 F0-10 是频率上限。</p>
+<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>默认 F0-17=20.0s、F0-18=20.0s、F0-10=50，按 RUN 后每 1 秒记一次约升 2.5Hz；按 STOP 后每 1 秒记一次约降 2.5Hz。</li><li>停机后进 L2 把 F0-17 改成 10s、F0-18 也改成 10s，两项分别按 OK 保存、两次 PRG 回主显；再 RUN 看 1 秒爬升 5Hz，按 STOP 看 1 秒下降 5Hz。</li><li>停机后进 L2 把 F0-10 改成 80、F0-08 改成 100，OK 保存、回主显；RUN 后看主显最多停在 80Hz。</li></ol>
+<p style="margin:6px 0"><b>预期现象</b>　默认 1 秒升降各 2.5Hz；F0-17 与 F0-18 都改成 10s 后 1 秒爬升 5Hz、1 秒下降 5Hz；F0-10=80 时即使 F0-08=100，主显也停在 80Hz。斜坡只由 F0-17/F0-18 决定，没有基准档位切换。</p>
 <p style="margin:6px 0"><b>观察窗口</b>　主显输出频率、3D 转速</p>
-<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　F0-17/F0-18 是固定斜坡时间；F0-10 是上限且最小只能设到 50，不能改成 30。</p>
+<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　F0-17 只管加速、F0-18 只管减速，默认同为 20.0s 但互不联动，要分别进 L2 设置，成对改才能同时看到升降加快；F0-10 是上限且最小只能设到 50，不能改成 30。</p>
 </article>
 <article id="lab12" style="background:#fff;border:1px solid var(--line);border-left:4px solid #0F6E56;border-radius:10px;padding:16px 20px;margin-bottom:14px">
 <h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 12　五种控制方式总览 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 手动 模式</span></h3>

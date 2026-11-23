@@ -33,6 +33,8 @@ const params = [...spec.matchAll(paramRe)].map((m) => {
     locked: false, readOnly: false,
   };
 });
+const defOf = (code) => params.find((p) => p.code === code)?.def ?? '20';
+
 /** runLocked / readOnly 可能写在对象的下一行，按完整对象块判定而不是只看首行 */
 for (const p of params) {
   const start = spec.indexOf(`{ code: '${p.code}'`);
@@ -184,12 +186,13 @@ footer{color:var(--soft);font-size:12px;text-align:center;margin-top:26px}
 <table><tr><th>功能码</th><th>名称</th><th>默认</th><th>范围 / 单位</th><th>属性</th><th>效果</th></tr>
 ${paramRows}
 </table>
+<p class="notice"><b>F0-17 与 F0-18 要成对看、分别设</b>：F0-17 是加速时间1（默认 ${defOf('F0-17')}.0s），F0-18 是减速时间1（默认 ${defOf('F0-18')}.0s），两者默认同为 ${defOf('F0-17')}.0s，但面板上各占一行、分别保存、互不联动。RUN 与换向后的加速走 F0-17，STOP、点动松开与换向降到 0 走 F0-18；做斜坡实验时建议两项同时改成相同值，才能同时看到升速和降速变化。</p>
 <p class="notice">手册依据：306 页起 17.2.7/8/9/13（F0 命令源与频率源）、320 页 17.2.20（F4 DI 功能）、331 页 17.2.22（FC 多段）、339 页 18.3（通信地址），以及功能手册 1.1.1.3 四种端子命令方式。</p>
 </section>
 
 <section id="s4"><h2>4 设不同参数有什么不同效果</h2>
 <table><tr><th>参数</th><th>改成不同值后</th></tr>
-<tr><td>F0-08 / F0-17 / F0-18</td><td>面板给定的目标频率与加减速快慢（例：F0-17 从 20s 改 2s，爬升明显加快）</td></tr>
+<tr><td>F0-08 / F0-17 / F0-18</td><td>面板给定的目标频率与加减速快慢。F0-17 管升速、F0-18 管降速，默认同为 20.0s 且分别设置（例：两项都从 20s 改 2s，升降速同时加快；只改 F0-17 则 STOP 仍慢慢降）</td></tr>
 <tr><td>F0-10 / FC-00~07</td><td>频率上限与段速百分比基准（FC-02 从 40% 改 10% → 段 2 从 20Hz 变 5Hz）</td></tr>
 <tr><td>F0-02</td><td>换命令源：0 面板 / 1 端子 / 2 通信</td></tr>
 <tr><td>F4-00~F4-04</td><td>改各 DI 的功能：1 正转 / 2 反转 / 3 三线控制 / 12~15 多段端子 1~4，端子角色不再写死</td></tr>
@@ -202,7 +205,7 @@ ${paramRows}
 
 <section id="s5"><h2>5 五种控制方式</h2>
 <div class="grid">
-<div class="tile"><b>面板控制</b>F0-02=0 / F0-03=0：RUN/STOP 控制，目标频率取 F0-08，按 F0-17/18 斜坡；MF.K 切换方向。</div>
+<div class="tile"><b>面板控制</b>F0-02=0 / F0-03=0：RUN/STOP 控制，目标频率取 F0-08，升速走 F0-17、降速走 F0-18（默认同为 20.0s，分别设置）；MF.K 切换方向。</div>
 <div class="tile"><b>端子开关量</b>F0-02=1：出厂 DI1 正转、DI2 反转，F4-11=0 两线式1；双断或双合均停机。改 F4-00~F4-04 可换端子角色，F4-11 可选两线式2 / 三线式1 / 三线式2。</div>
 <div class="tile"><b>多段速</b>F0-02=1 / F0-03=6：把若干 DI 配成功能 12~15，组成段位选 FC-00~FC-07 百分比 × F0-10；运行命令仍需一个正转 / 反转端子给出。</div>
 <div class="tile"><b>AI 模拟量</b>F0-03=2 / 3：AI1 -10~10V、AI2 0~10V 或 0~20mA（拨码切换），线性映射到 0~F0-10。</div>

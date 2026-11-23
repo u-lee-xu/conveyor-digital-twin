@@ -169,11 +169,16 @@ describe('场景内实验指导抽屉', () => {
     expect(MODE_GUIDE.find((m) => m.mode === '仿真')?.meaning).toContain('教学信号区仍在');
     expect(generator).not.toContain('面板下方出现 DI/AI/485 教学信号区');
     expect(text(3)).toContain('按 ↩ PRG 进 L1、OK 进 L2');
+    expect(text(3)).toContain('F0-18=20.0（减速时间1）');
+    expect(text(3)).toContain('改一个不会带着另一个变');
     expect(text(6)).toContain('F0-02 / F0-03 未标停机锁定');
     expect(text(7)).toContain('F4-00/F4-01/F4-02 改成 12/13/14');
     expect(text(7)).toContain('F4-03 改成 1');
     expect(text(9)).toContain('按 ◇ RUN 启动');
     expect(text(10)).toContain('频率给定二选一');
+    expect(text(11)).toContain('F0-18=20.0s');
+    expect(text(11)).toContain('两项分别按 OK 保存');
+    expect(text(11)).toContain('1 秒下降 5Hz');
     expect(text(11)).toContain('F0-10 改成 80');
     expect(text(11)).toContain('不能改成 30');
     expect(text(18)).toContain('5.18A');
