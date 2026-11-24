@@ -408,6 +408,9 @@ describe('接线防回退：面板 / 链路 / 地址表 / 网关单字', () => {
     expect(panel).toContain('data-dt-vfd-ai1');
     // 教学信号区不显示多段速段号，避免与 DI 端子号混淆
     expect(panel).not.toContain('data-dt-vfd-multi');
+    // 运行值 / 已改参数红字加粗
+    expect(panel).toContain('const hot = (active: boolean): CSSProperties');
+    expect(panel).toContain('paramChanged(');
     // 双区显示：待机时辅显示区显示预置频率，不能整块熄灭
     expect(panel).toContain('auxDotIndex');
     expect(panel).toContain('auxChars');

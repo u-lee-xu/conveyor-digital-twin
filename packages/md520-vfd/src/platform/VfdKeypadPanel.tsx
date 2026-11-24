@@ -18,7 +18,7 @@ import { useVfdStore } from '../stores/useVfdStore';
 import { keypadDisplay, type KeypadKey } from '../vfd/md520Keypad';
 import {
   MD520_DI, MD520_DO, MD520_FAULTS, MD520_MENUS, MD520_MENU_LABELS,
-  MD520_PARAM_MAP, MD520_UNITS, MD520_AI, MD520_COMM,
+  MD520_PARAM_MAP, MD520_UNITS, MD520_AI, MD520_COMM, MD520_COMMAND,
 } from '../vfd/md520Spec';
 import { diFunctionLabel } from '../vfd/md520Terminal';
 
@@ -270,6 +270,19 @@ export function VfdKeypadPanel() {
     fontWeight: keypad.area === area ? 700 : 400,
     color: keypad.area === area ? C.ledOn : C.inkSoft,
   });
+  /** 教学信号区：运行量 / 已改参数红字加粗，静态默认读数保持灰字 */
+  const hot = (active: boolean): CSSProperties => ({
+    color: active ? C.ledOn : C.inkSoft,
+    fontWeight: active ? 700 : 400,
+  });
+  /** 参数当前值是否偏离出厂默认 */
+  const paramChanged = (code: string): boolean => {
+    const spec = MD520_PARAM_MAP[code];
+    return !!spec && Number(params[code]) !== Number(spec.defaultValue);
+  };
+  const cmdActive = commOnline
+    && command !== MD520_COMMAND.STOP
+    && command !== MD520_COMMAND.STOP_BY_F6_10;
 
   return (
     <div
@@ -481,11 +494,11 @@ export function VfdKeypadPanel() {
             <span style={{ fontSize: 9, color: C.ink }}>AI1</span>
             <input data-dt-vfd-ai1 type="range" min={-10} max={10} step={0.1} value={ai1} disabled={readOnly}
               onChange={(e) => setAi1(Number(e.target.value))} style={{ width: '100%', height: 12 }} />
-            <span style={{ fontSize: 9, fontFamily: 'monospace', color: C.ink }}>{ai1.toFixed(1)}V</span>
+            <span style={{ fontSize: 9, fontFamily: 'monospace', ...hot(Math.abs(ai1) > 0.001) }}>{ai1.toFixed(1)}V</span>
             <span style={{ fontSize: 9, color: C.ink }}>AI2</span>
             <input data-dt-vfd-ai2 type="range" min={0} max={ai2Max} step={0.1} value={ai2} disabled={readOnly}
               onChange={(e) => setAi2(Number(e.target.value))} style={{ width: '100%', height: 12 }} />
-            <span style={{ fontSize: 9, fontFamily: 'monospace', color: C.ink }}>{ai2.toFixed(1)}{ai2Unit}</span>
+            <span style={{ fontSize: 9, fontFamily: 'monospace', ...hot(ai2 > 0.001) }}>{ai2.toFixed(1)}{ai2Unit}</span>
             <span />
             <button type="button" data-dt-vfd-ai2-mode disabled={readOnly}
               style={{ height: 17, fontSize: 9, padding: '0 4px', borderRadius: 3,
@@ -502,7 +515,7 @@ export function VfdKeypadPanel() {
             <span title="DO 输出状态" style={{ fontSize: 9, color: C.ink }}>DO</span>
             {MD520_DO.map((d) => (
               <span key={d.key} style={{ fontSize: 9, fontFamily: 'monospace',
-                color: doFlags[d.key] ? C.ledOn : C.inkSoft,
+                ...hot(doFlags[d.key]),
                 border: `1px solid ${C.signalEdge}`, borderRadius: 3, padding: '0 3px' }}>
                 {d.key} {doFlags[d.key] ? 'ON' : 'OFF'}
               </span>
@@ -515,21 +528,48 @@ export function VfdKeypadPanel() {
             fontSize: 9, fontFamily: 'monospace', color: C.inkSoft, lineHeight: 1.2,
             borderTop: `1px solid ${C.signalEdge}`, paddingTop: 3 }}>
             <span>485</span>
-            <span>站 {params['FD-02']} · FD-00 {params['FD-00']} · FD-01 {params['FD-01']} · PLC {commOnline ? '在线' : '离线'}</span>
+            <span>
+              站 <span style={hot(paramChanged('FD-02'))}>{params['FD-02']}</span>
+              {' · '}FD-00 <span style={hot(paramChanged('FD-00'))}>{params['FD-00']}</span>
+              {' · '}FD-01 <span style={hot(paramChanged('FD-01'))}>{params['FD-01']}</span>
+              {' · '}PLC <span style={hot(commOnline)}>{commOnline ? '在线' : '离线'}</span>
+            </span>
             <span>命令</span>
             {/* 2000H 无 0 档：未连 PLC 时不显示 store 的初始占位 0 */}
-            <span>{commOnline ? `2000H 命令 ${command}` : '2000H 命令 —'} · 3000H 状态 {status}</span>
+            <span>
+              2000H 命令 <span style={hot(cmdActive)}>{commOnline ? command : '—'}</span>
+              {' · '}3000H 状态 <span style={hot(running)}>{status}</span>
+            </span>
             <span>DI</span>
-            <span data-dt-vfd-di-state>1008H DI {plcDiFlags} · {MD520_DI.map((d) => `${d.key} ${di[d.key] ? 1 : 0}`).join(' ')}</span>
-            <span>给定</span>
-            <span>100AH {ai1.toFixed(2)}V · 1000H {((externalSetpointHz / (params['F0-10'] || 50)) * 10000).toFixed(0)} · {MD520_COMM.FREQ2.toString(16).toUpperCase()}H {externalSetpointHz.toFixed(2)}Hz</span>
-            <span>输出</span>
-            <span data-dt-vfd-monitor>{outputCurrent.toFixed(2)}A {outputPower.toFixed(2)}kW · 设定 {Number(params['F0-08']).toFixed(2)} · 频率 {outputHz.toFixed(2)} Hz</span>
-            <span>状态</span>
-            <span style={{ color: C.ink }}>
-              {message || (display.blinkDigit !== null ? `位 ${display.blinkDigit + 1}` : `L${keypad.level}`)}
+            <span data-dt-vfd-di-state>
+              1008H DI <span style={hot(plcDiFlags !== 0)}>{plcDiFlags}</span>
               {' · '}
-              {current ? `${current.code} ${current.name}` : '待机'}
+              {MD520_DI.map((d, i) => (
+                <Fragment key={d.key}>
+                  {i > 0 ? ' ' : null}
+                  <span style={hot(di[d.key])}>{d.key} {di[d.key] ? 1 : 0}</span>
+                </Fragment>
+              ))}
+            </span>
+            <span>给定</span>
+            <span>
+              100AH <span style={hot(Math.abs(ai1) > 0.001)}>{ai1.toFixed(2)}V</span>
+              {' · '}1000H <span style={hot(externalSetpointHz > 0.001)}>{((externalSetpointHz / (params['F0-10'] || 50)) * 10000).toFixed(0)}</span>
+              {' · '}{MD520_COMM.FREQ2.toString(16).toUpperCase()}H <span style={hot(externalSetpointHz > 0.001)}>{externalSetpointHz.toFixed(2)}Hz</span>
+            </span>
+            <span>输出</span>
+            <span data-dt-vfd-monitor>
+              <span style={hot(running)}>{outputCurrent.toFixed(2)}A {outputPower.toFixed(2)}kW</span>
+              {' · '}设定 <span style={hot(paramChanged('F0-08'))}>{Number(params['F0-08']).toFixed(2)}</span>
+              {' · '}频率 <span style={hot(running)}>{outputHz.toFixed(2)} Hz</span>
+            </span>
+            <span>状态</span>
+            <span>
+              <span style={{ color: C.ink, fontWeight: message || display.blinkDigit !== null ? 700 : 400 }}>
+                {message || (display.blinkDigit !== null ? `位 ${display.blinkDigit + 1}` : `L${keypad.level}`)}
+              </span>
+              {' · '}
+              <span style={hot(!!current)}>{current ? `${current.code} ${current.name}` : '待机'}</span>
             </span>
           </div>
         </div>
