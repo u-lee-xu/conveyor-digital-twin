@@ -37,7 +37,7 @@ footer{color:var(--soft);font-size:12px;text-align:center;margin-top:26px}
 <h2>开始之前：先认清面板和模式</h2>
 <p>实验步骤里写的 <code>PRG</code> / <code>OK</code> 是按键代号，面板键帽上印的却是符号（比如 <code>PRG</code> 键印的是 ↩）。把鼠标移到按键上，悬停提示会同时显示代号、符号和中文名，例如「PRG ↩ · 编程/返回键」。下面四张表先看一遍，后面 12 项核心实验就能对上号。</p>
 <h3>1　两种运行模式：实验里的「手动 / 仿真」是什么意思</h3>
-<table><tr><th>模式</th><th>是什么</th><th>怎么进入</th></tr><tr><td><b>手动</b></td><td>不连 PLC，直接用面板按键和教学信号区按钮操作变频器。设备列表进入后默认就是这一档，入门实验都在这里做。</td><td>点蓝色的 🎮 手动（默认已选中）；下方不出 PLC 连接面板，但键盘下面的 DI/AI/485 教学信号区两种模式都在，可以直接点。</td></tr>
+<table><tr><th>模式</th><th>是什么</th><th>怎么进入</th></tr><tr><td><b>手动</b></td><td>不连 PLC，直接用面板按键和教学信号区按钮操作变频器。进入MD520场景后的默认模式。</td><td>点蓝色的 🎮 手动（默认已选中）；下方不出 PLC 连接面板，但键盘下面的 DI/AI/485 教学信号区两种模式都在，可以直接点。</td></tr>
 <tr><td><b>仿真</b></td><td>由外部 PLC 编程软件的 simulator 或实物 PLC 控制变频器；DI/AI/485 教学信号区仍在，只是改由 PLC 写 1008H / 100AH 驱动。</td><td>点橙色的 🔌 仿真，键盘上方会额外出现 PLC 连接面板；教学交付不启动任何内置虚拟 PLC。</td></tr></table>
 <h3>2　面板 10 键对照：代号 ↔ 键帽 ↔ 位置</h3>
 <table><tr><th>代号</th><th>键帽符号</th><th>中文名</th><th>面板位置</th><th>作用</th></tr><tr><td><code>PRG</code></td><td style="text-align:center;font-size:15px">↩</td><td>编程/返回键</td><td>键盘左侧竖长键</td><td>进一级菜单；编辑时放弃修改并退回上一级</td></tr>
@@ -95,11 +95,11 @@ footer{color:var(--soft);font-size:12px;text-align:center;margin-top:26px}
 <article id="lab3" style="background:#fff;border:1px solid var(--line);border-left:4px solid #185FA5;border-radius:10px;padding:16px 20px;margin-bottom:14px">
 <h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 3　面板 RUN/STOP 与预置频率 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 手动 模式</span></h3>
 <p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　1 三级菜单读写参数</p>
-<p style="margin:6px 0"><b>目的</b>　理解面板命令源，并把 F0-17（加速时间1）与 F0-18（减速时间1）当成一对观察：默认同为 20.0s，但分别设定、互不联动。</p>
-<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>按 ↩ PRG 进 L1、OK 进 L2，用 △/▽ 依次看 F0-02=0（面板）、F0-03=0（数字设定）、F0-08=50.00、F0-17=20.0（加速时间1）、F0-18=20.0（减速时间1）；两次 PRG 回主显。F0-17 只管 RUN 后的升速，F0-18 只管 STOP 与换向时的降速，默认一样但各占一行，改一个不会带着另一个变。</li><li>按 ◇ RUN，主显从 0.00 往上走，每 1 秒记一次；到 F0-08 后按 ⊗ STOP，看主显按 F0-18 降回 0.00（默认同为 20.0s，下降同样慢）。</li><li>停机后进 L2 把 F0-17 和 F0-18 都改成 2s，每项按 OK 保存、两次 PRG 回主显；再按 RUN，每 1 秒记一次约升 25Hz；按 STOP，看约 1 秒降 25Hz，3D 风扇、双滚筒、皮带条纹同步加快。</li></ol>
-<p style="margin:6px 0"><b>预期现象</b>　默认 20.0s 斜坡下 1 秒约升/降 2.5Hz、约 20 秒到 50Hz；两项成对改成 2s 后 1 秒约升/降 25Hz。3D 风扇、双滚筒、皮带条纹与频率牌同步。</p>
+<p style="margin:6px 0"><b>目的</b>　理解面板命令源，理解频率数字设定，理解加减速时间设定。</p>
+<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>按 ↩ PRG 进 L1、OK 进 L2，用 △/▽ 依次看 F0-02=0（面板）、F0-03=0（数字设定）、F0-08=50.00、F0-17=20.0（加速时间1）、F0-18=20.0（减速时间1）；两次 PRG 回主显。</li><li>按 ◇ RUN，主显频率从 0.00 开始往上走，直到 F0-08 设定值。</li><li>按 ⊗ STOP，主显频率从 F0-08 设定值逐渐下降，到 0.00 停止。</li><li>停机后，更改 F0-08、F0-17、F0-18，并再次 RUN / STOP 操作，理解参数功能。</li></ol>
+<p style="margin:6px 0"><b>预期现象</b>　按 RUN 后主显频率从 0.00 升到 F0-08 设定值；按 STOP 后从 F0-08 设定值逐渐降到 0.00。更改 F0-08 改变目标频率，更改 F0-17 / F0-18 分别改变升速与降速的快慢，3D 风扇、双滚筒、皮带条纹与频率牌同步变化。</p>
 <p style="margin:6px 0"><b>观察窗口</b>　主显输出频率、3D 风扇转速、皮带条纹位移</p>
-<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　F0-17 管加速、F0-18 管减速，必须分别进 L2 改；只改 F0-17 时 STOP 仍按 20.0s 慢慢降，别以为两项联动。斜坡时间是从 0 到最大频率的时间，不是到目标频率的时间。</p>
+<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　F0-17 管加速、F0-18 管减速，两项默认同为 20.0s，要分别进 L2 设置；斜坡时间是从 0 到最大频率的时间，不是到目标频率的时间。</p>
 </article></section>
 <section id="grpB"><h2 style="color:#0F6E56">B 类　给定与频率（6 项）</h2><article id="lab6" style="background:#fff;border:1px solid var(--line);border-left:4px solid #0F6E56;border-radius:10px;padding:16px 20px;margin-bottom:14px">
 <h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 6　四种给定切换 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 手动 + 仿真 模式</span></h3>
