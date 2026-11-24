@@ -259,7 +259,6 @@ export function VfdKeypadPanel() {
   const menuIndex = MD520_MENUS.indexOf(keypad.menu);
   const source = Math.trunc(params['F0-02']);
   const freqSource = Math.trunc(params['F0-03']);
-  const multiIndex = (di.DI1 ? 1 : 0) | (di.DI2 ? 2 : 0) | (di.DI3 ? 4 : 0);
   const plcDiFlags = MD520_DI.reduce((acc, d, i) => acc | (di[d.key] ? 1 << i : 0), 0);
   const ai2Max = ai2Mode === 'current' ? MD520_AI.AI2.currentMax : MD520_AI.AI2.max;
   const ai2Unit = ai2Mode === 'current' ? MD520_AI.AI2.currentUnit : MD520_AI.AI2.unit;
@@ -457,7 +456,7 @@ export function VfdKeypadPanel() {
         {/* 教学信号区：DI / AI / 485 / DO，真机无此区 */}
         <div data-dt-vfd-signal style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 8px',
           padding: 5, borderRadius: 8, background: C.signal, border: `1px solid ${C.signalEdge}` }}>
-          {/* 跨列第 1 行：DI 端子 + 段速 */}
+          {/* 跨列第 1 行：DI 端子 */}
           <div style={{ gridColumn: 'span 2', display: 'flex', gap: 3, alignItems: 'center', flexWrap: 'wrap' }}>
             <span title="DI 输入状态" style={{ fontSize: 9, color: C.ink }}>DI</span>
             {MD520_DI.map((d) => (
@@ -474,10 +473,6 @@ export function VfdKeypadPanel() {
                 {d.key}
               </button>
             ))}
-            <span data-dt-vfd-multi style={{ marginLeft: 'auto', fontSize: 9,
-              fontFamily: 'monospace', color: C.ink }}>
-              段{multiIndex} {Math.round(Math.abs(Number(params[`FC-0${multiIndex}`] ?? 0)) / 100 * (params['F0-10'] || 50))}Hz
-            </span>
           </div>
 
           {/* 左列：AI 模拟量 */}
