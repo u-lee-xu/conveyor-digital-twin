@@ -406,7 +406,8 @@ describe('接线防回退：面板 / 链路 / 地址表 / 网关单字', () => {
     expect(link).toContain('MD520_SOURCE.COMM');
     expect(panel).toContain('data-dt-vfd-rs485');
     expect(panel).toContain('data-dt-vfd-ai1');
-    expect(panel).toContain('data-dt-vfd-multi');
+    // 教学信号区不显示多段速段号，避免与 DI 端子号混淆
+    expect(panel).not.toContain('data-dt-vfd-multi');
     // 双区显示：待机时辅显示区显示预置频率，不能整块熄灭
     expect(panel).toContain('auxDotIndex');
     expect(panel).toContain('auxChars');
