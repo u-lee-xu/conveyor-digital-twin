@@ -459,6 +459,7 @@ export function VfdKeypadPanel() {
           padding: 5, borderRadius: 8, background: C.signal, border: `1px solid ${C.signalEdge}` }}>
           {/* 跨列第 1 行：DI 端子 + 段速 */}
           <div style={{ gridColumn: 'span 2', display: 'flex', gap: 3, alignItems: 'center', flexWrap: 'wrap' }}>
+            <span title="DI 输入状态" style={{ fontSize: 9, color: C.ink }}>DI</span>
             {MD520_DI.map((d) => (
               <button key={d.key} type="button" aria-label={d.key}
                 title={diFunctionLabel(params[d.param] ?? d.defaultFunction, d.label)}
@@ -501,8 +502,9 @@ export function VfdKeypadPanel() {
             <span />
           </div>
 
-          {/* 右列：DO 只读状态，竖排对齐 */}
+          {/* 右列：DO 只读输出状态，竖排对齐 */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2, justifyContent: 'center' }}>
+            <span title="DO 输出状态" style={{ fontSize: 9, color: C.ink }}>DO</span>
             {MD520_DO.map((d) => (
               <span key={d.key} style={{ fontSize: 9, fontFamily: 'monospace',
                 color: doFlags[d.key] ? C.ledOn : C.inkSoft,
@@ -512,30 +514,27 @@ export function VfdKeypadPanel() {
             ))}
           </div>
 
-          {/* 跨列第 3 行：485 只读状态 + 闪烁位丝印 */}
-          <div data-dt-vfd-rs485 data-dt-vfd-plc={plcDiFlags} style={{ gridColumn: 'span 2', display: 'flex', gap: 5,
-            flexWrap: 'wrap', fontSize: 9, fontFamily: 'monospace', color: C.inkSoft,
+          {/* 跨列第 3 行：485 / PLC 状态按通信、DI、给定、输出分组，避免挤成一行 */}
+          <div data-dt-vfd-rs485 data-dt-vfd-plc={plcDiFlags} style={{ gridColumn: 'span 2', display: 'grid',
+            gridTemplateColumns: '38px 1fr', gap: '2px 6px', alignItems: 'baseline',
+            fontSize: 9, fontFamily: 'monospace', color: C.inkSoft, lineHeight: 1.2,
             borderTop: `1px solid ${C.signalEdge}`, paddingTop: 3 }}>
             <span>485</span>
-            <span>站{params['FD-02']}</span>
-            <span>FD-00 {params['FD-00']}</span>
-            <span>FD-01 {params['FD-01']}</span>
-            {/* 2000H 无 0 档：未连 PLC 时没有有效控制字，不显示 store 的初始占位 0 */}
-            <span>2000H 命令 {commOnline ? command : '—'}</span>
-            <span>1008H DI {plcDiFlags}</span>
-            <span>100AH {ai1.toFixed(2)}V</span>
-            <span>PLC {commOnline ? '在线' : '离线'}</span>
-            <span>3000H 状态 {status}</span>
-            <span>1000H {((externalSetpointHz / (params['F0-10'] || 50)) * 10000).toFixed(0)}</span>
-            <span>{MD520_COMM.FREQ2.toString(16).toUpperCase()}H {externalSetpointHz.toFixed(2)}Hz</span>
-            {/* 固定系数只读监视量，50Hz 满速 9.00A / 3.70kW */}
-            <span data-dt-vfd-monitor>{outputCurrent.toFixed(2)}A {outputPower.toFixed(2)}kW</span>
+            <span>站 {params['FD-02']} · FD-00 {params['FD-00']} · FD-01 {params['FD-01']} · PLC {commOnline ? '在线' : '离线'}</span>
+            <span>命令</span>
+            {/* 2000H 无 0 档：未连 PLC 时不显示 store 的初始占位 0 */}
+            <span>{commOnline ? `2000H 命令 ${command}` : '2000H 命令 —'} · 3000H 状态 {status}</span>
+            <span>DI</span>
+            <span data-dt-vfd-di-state>1008H DI {plcDiFlags} · {MD520_DI.map((d) => `${d.key} ${di[d.key] ? 1 : 0}`).join(' ')}</span>
+            <span>给定</span>
+            <span>100AH {ai1.toFixed(2)}V · 1000H {((externalSetpointHz / (params['F0-10'] || 50)) * 10000).toFixed(0)} · {MD520_COMM.FREQ2.toString(16).toUpperCase()}H {externalSetpointHz.toFixed(2)}Hz</span>
+            <span>输出</span>
+            <span data-dt-vfd-monitor>{outputCurrent.toFixed(2)}A {outputPower.toFixed(2)}kW · 设定 {Number(params['F0-08']).toFixed(2)} · 频率 {outputHz.toFixed(2)} Hz</span>
+            <span>状态</span>
             <span style={{ color: C.ink }}>
               {message || (display.blinkDigit !== null ? `位 ${display.blinkDigit + 1}` : `L${keypad.level}`)}
-            </span>
-            <span style={{ marginLeft: 'auto' }}>
-              {current ? `${current.code} ${current.name}` : `设定 ${Number(params['F0-08']).toFixed(2)}`}
-              {' · '}输出 {outputHz.toFixed(2)} Hz
+              {' · '}
+              {current ? `${current.code} ${current.name}` : '待机'}
             </span>
           </div>
         </div>
