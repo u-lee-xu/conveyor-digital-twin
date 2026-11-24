@@ -169,9 +169,10 @@ describe('场景内实验指导抽屉', () => {
     expect(MODE_GUIDE.find((m) => m.mode === '仿真')?.meaning).toContain('教学信号区仍在');
     expect(generator).not.toContain('面板下方出现 DI/AI/485 教学信号区');
     expect(text(3)).toContain('按 ↩ PRG 进 L1、OK 进 L2');
+    expect(text(3)).toContain('F0-10=50.00（最大频率）');
     expect(text(3)).toContain('F0-18=20.0（减速时间1）');
     expect(text(3)).toContain('主显频率从 0.00 开始往上走，直到 F0-08 设定值');
-    expect(text(3)).toContain('更改 F0-08、F0-17、F0-18');
+    expect(text(3)).toContain('更改 F0-08、F0-10、F0-17、F0-18');
     expect(text(6)).toContain('F0-02 / F0-03 未标停机锁定');
     expect(text(7)).toContain('F4-00/F4-01/F4-02 改成 12/13/14');
     expect(text(7)).toContain('F4-03 改成 1');

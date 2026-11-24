@@ -95,11 +95,11 @@ footer{color:var(--soft);font-size:12px;text-align:center;margin-top:26px}
 <article id="lab3" style="background:#fff;border:1px solid var(--line);border-left:4px solid #185FA5;border-radius:10px;padding:16px 20px;margin-bottom:14px">
 <h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 3　面板 RUN/STOP 与预置频率 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 手动 模式</span></h3>
 <p style="margin:2px 0;color:#5b6675;font-size:12px"><b>前置</b>　1 三级菜单读写参数</p>
-<p style="margin:6px 0"><b>目的</b>　理解面板命令源，理解频率数字设定，理解加减速时间设定。</p>
-<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>按 ↩ PRG 进 L1、OK 进 L2，用 △/▽ 依次看 F0-02=0（面板）、F0-03=0（数字设定）、F0-08=50.00、F0-17=20.0（加速时间1）、F0-18=20.0（减速时间1）；两次 PRG 回主显。</li><li>按 ◇ RUN，主显频率从 0.00 开始往上走，直到 F0-08 设定值。</li><li>按 ⊗ STOP，主显频率从 F0-08 设定值逐渐下降，到 0.00 停止。</li><li>停机后，更改 F0-08、F0-17、F0-18，并再次 RUN / STOP 操作，理解参数功能。</li></ol>
-<p style="margin:6px 0"><b>预期现象</b>　按 RUN 后主显频率从 0.00 升到 F0-08 设定值；按 STOP 后从 F0-08 设定值逐渐降到 0.00。更改 F0-08 改变目标频率，更改 F0-17 / F0-18 分别改变升速与降速的快慢，3D 风扇、双滚筒、皮带条纹与频率牌同步变化。</p>
+<p style="margin:6px 0"><b>目的</b>　理解面板命令源，理解频率数字设定与最大频率设定，理解加减速时间设定。</p>
+<p style="margin:6px 0 4px"><b>步骤</b></p><ol style="margin:4px 0 8px 20px;padding:0"><li>按 ↩ PRG 进 L1、OK 进 L2，用 △/▽ 依次看 F0-02=0（面板）、F0-03=0（数字设定）、F0-08=50.00（预置频率）、F0-10=50.00（最大频率）、F0-17=20.0（加速时间1）、F0-18=20.0（减速时间1）；两次 PRG 回主显。</li><li>按 ◇ RUN，主显频率从 0.00 开始往上走，直到 F0-08 设定值。</li><li>按 ⊗ STOP，主显频率从 F0-08 设定值逐渐下降，到 0.00 停止。</li><li>停机后，更改 F0-08、F0-10、F0-17、F0-18，并再次 RUN / STOP 操作，理解参数功能。</li></ol>
+<p style="margin:6px 0"><b>预期现象</b>　按 RUN 后主显频率从 0.00 升到 F0-08 设定值；按 STOP 后从 F0-08 设定值逐渐降到 0.00。F0-08 决定目标频率，F0-10 限定输出频率上限，F0-17 / F0-18 分别决定升速与降速的快慢；3D 风扇、双滚筒、皮带条纹与频率牌同步变化。</p>
 <p style="margin:6px 0"><b>观察窗口</b>　主显输出频率、3D 风扇转速、皮带条纹位移</p>
-<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　F0-17 管加速、F0-18 管减速，两项默认同为 20.0s，要分别进 L2 设置；斜坡时间是从 0 到最大频率的时间，不是到目标频率的时间。</p>
+<p style="margin:6px 0;color:var(--warn)"><b>易错点</b>　F0-10 是最大频率上限、最小只能设到 50Hz；F0-17 管加速、F0-18 管减速，两项默认同为 20.0s，要分别进 L2 设置；斜坡时间是从 0 到最大频率的时间，不是到目标频率的时间。</p>
 </article></section>
 <section id="grpB"><h2 style="color:#0F6E56">B 类　给定与频率（6 项）</h2><article id="lab6" style="background:#fff;border:1px solid var(--line);border-left:4px solid #0F6E56;border-radius:10px;padding:16px 20px;margin-bottom:14px">
 <h3 style="margin:0 0 10px;font-size:15px;color:var(--ink)">实验 6　四种给定切换 <span style="font-size:12px;font-weight:400;color:var(--soft)">｜ 手动 + 仿真 模式</span></h3>
