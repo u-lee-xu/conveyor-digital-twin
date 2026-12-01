@@ -69,3 +69,5 @@ PLC 或 PLC 仿真软件 ⇄ :8081 网关（仅回环）⇄ 主控浏览器
 - 软件按「原样」提供，不含任何担保。
 
 第三方依赖（React / Three.js / Rapier / Electron / Vite 等）仍适用各自许可证，均为 MIT、ISC、BSD、Apache-2.0 等宽松许可，与本项目的非商业条款不冲突；明细与分发义务见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+
+商业授权的范围与联系方式见 [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md)；发现安全问题请按 [SECURITY.md](SECURITY.md) 私下报告，不要在公开 Issue 里贴密钥或复现细节。
