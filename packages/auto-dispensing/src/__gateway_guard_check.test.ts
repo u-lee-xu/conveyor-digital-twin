@@ -525,3 +525,20 @@ describe('许可证口径防回退（2026-12-01）', () => {
     expect(notices).not.toMatch(/GPL-3\.0|AGPL-3\.0/);
   });
 });
+
+describe('安全与商业授权入口防回退（2026-12-01）', () => {
+  it('安全报告与商业授权文档存在且入口正确', () => {
+    const security = read('../../../SECURITY.md');
+    expect(security).toContain('Report a vulnerability');
+    expect(security).toContain('不要在公开 Issue 里贴 payload');
+    expect(security).toContain('127.0.0.1');
+    expect(security).toContain('观众端零上行');
+    const commercial = read('../../../COMMERCIAL-LICENSE.md');
+    expect(commercial).toContain('PolyForm Noncommercial License 1.0.0');
+    expect(commercial).toContain('商业授权咨询');
+    expect(commercial).toContain('THIRD-PARTY-NOTICES.md');
+    const readme = read('../../../README.md');
+    expect(readme).toContain('[COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md)');
+    expect(readme).toContain('[SECURITY.md](SECURITY.md)');
+  });
+});
