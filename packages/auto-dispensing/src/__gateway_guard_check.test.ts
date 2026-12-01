@@ -487,3 +487,41 @@ describe('P1-3 opaque origin 与 Electron 一次性凭据', () => {
     expect(read('../../platform/electron/main.ts')).toContain('DT_INTERNAL_TOKEN');
   });
 });
+
+describe('许可证口径防回退（2026-12-01）', () => {
+  it('全仓 package.json / package-lock 的 license 与根 LICENSE 同源', () => {
+    const expected = 'PolyForm-Noncommercial-1.0.0';
+    const root = JSON.parse(read('../../../package.json')) as { license: string };
+    expect(root.license).toBe(expected);
+    const license = read('../../../LICENSE');
+    expect(license.startsWith('# PolyForm Noncommercial License 1.0.0')).toBe(true);
+    // 规范原文在前：中文说明与 Required Notice 只能出现在分隔线之后
+    expect(license.indexOf('## Acceptance')).toBeLessThan(license.indexOf('='.repeat(80)));
+    expect(license).toContain('Required Notice: Copyright (c) 2026 u-lee-xu');
+
+    const lock = JSON.parse(read('../../../package-lock.json')) as {
+      packages: Record<string, { license?: string }>;
+    };
+    expect(lock.packages[''].license).toBe(expected);
+    for (const p of [
+      '../../../packages/shared/package.json',
+      '../../../packages/platform/package.json',
+      '../../../packages/motor-reversing/package.json',
+      '../../../websocket-server/package.json',
+    ]) {
+      expect((JSON.parse(read(p)) as { license: string }).license, p).toBe(expected);
+    }
+    expect(lock.packages['packages/shared'].license).toBe(expected);
+    expect(lock.packages['packages/motor-reversing'].license).toBe(expected);
+  });
+
+  it('Electron 安装包必须带 LICENSE 与第三方许可声明', () => {
+    const to = (platformPkg.build.extraResources || []).map((e) => e.to);
+    expect(to).toContain('LICENSE');
+    expect(to).toContain('THIRD-PARTY-NOTICES.md');
+    const notices = read('../../../THIRD-PARTY-NOTICES.md');
+    expect(notices).toContain('Apache-2.0');
+    expect(notices).toContain('MPL-2.0');
+    expect(notices).not.toMatch(/GPL-3\.0|AGPL-3\.0/);
+  });
+});
