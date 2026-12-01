@@ -1,7 +1,18 @@
 # 数字孪生仿真教学平台
 
-基于 React、Three.js / Rapier 与 Modbus TCP / Siemens S7 / 三菱 MX 的数字孪生教学平台。
-`packages/platform` 是唯一交付入口，8 个教学设备各自成包并按设备懒加载。
+面向职业院校与工程实训的浏览器端数字孪生教学平台。
+用 Three.js / Rapier 把传送带分拣、气动机械手、交通灯、自动配药、
+MD520 变频器、汇川龙门 XY 象棋分拣、液体混装、电机正反转控制
+共 8 个设备做成可交互的三维场景；在「仿真」模式下由外部 PLC 编程软件的
+simulator 或实物 PLC 通过 Modbus TCP / Siemens S7 / 三菱 MX 驱动，
+PLC 才是控制的唯一来源，平台不内置教学用的虚拟 PLC。
+
+装软件的机器是主控，唯一连接 PLC 并操作；同网段观众用教师机 IP 打开即为
+只读镜像，零上行。`packages/platform` 是唯一交付入口，8 个设备各自成包、
+按设备懒加载；新增并列场景按目录自动发现，无需改平台壳源码。
+
+快速开始见「快速开始」；许可与商业授权见 [LICENSE](LICENSE) /
+[COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md)。
 
 ## 教学设备
 传送带分拣控制、气动机械手、交通灯、自动配药、MD520 变频器、汇川龙门 XY 象棋分拣、液体混装、电机正反转控制。
@@ -16,7 +27,7 @@
 
 ## 运行环境
 - Node.js (建议 v18+)
-- ModbusTCP 服务器 (如仿真软件 Modbus Poll/Slave 或真实 PLC)
+- 外部 PLC 仿真软件或实物 PLC（Modbus TCP / Siemens S7 / 三菱 MX，或 DI/AI 端子接线）；教学形态不依赖内置虚拟 PLC
 
 ## 快速开始
 
@@ -42,7 +53,7 @@ npm run start:lab
 单独调试某个包时用 `npm run dev:platform` / `npm run dev:conveyor` 等；只启动网关用 `npm run websocket:start`；地址表自检用 `node websocket-server/mock-addresses.js --check`。
 
 ### 4. 停止服务
-在 `start:lab` 终端按 `Ctrl + C`，网关 / 中继 / 虚拟 PLC 子进程与主进程一起退出。
+在 `start:lab` 终端按 `Ctrl + C`，Web / 网关 / 中继一起退出；教学形态没有虚拟 PLC 子进程，`start:devlab` 下才会额外启动靶机。
 
 ## 通信架构
 ```
