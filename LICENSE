@@ -1,25 +1,3 @@
-数字孪生仿真教学平台（Digital Twin Teaching Platform）
-Copyright (c) 2026 u-lee-xu
-https://github.com/u-lee-xu/conveyor-digital-twin
-
-本软件按 PolyForm Noncommercial License 1.0.0 授权，要点如下
-（以本文件下半部分的英文原文为准）：
-
-  · 免费：教学、教研、个人学习、非营利组织、学校与政府机构使用，
-    无需申请、无需付费，可修改并可再分发。
-  · 需授权：任何以商业获利为目的的使用，包括但不限于收费培训与课程包、
-    随商品或集成项目交付、托管服务（SaaS）、企业内部商业运营，
-    须事先取得著作权人的书面商业授权。
-
-Required Notice: Copyright (c) 2026 u-lee-xu (https://github.com/u-lee-xu/conveyor-digital-twin)
-
-商业授权与例外咨询：请在 https://github.com/u-lee-xu/conveyor-digital-twin/issues
-提出（注明「商业授权」），或通过该 GitHub 账号公开的联系方式联系。
-
-第三方依赖的许可证与本文件不同，见 THIRD-PARTY-NOTICES.md。
-
-================================================================================
-
 # PolyForm Noncommercial License 1.0.0
 
 <https://polyformproject.org/licenses/noncommercial/1.0.0>
@@ -95,3 +73,23 @@ The **licensor** is the individual or entity offering these terms, and the **sof
 **Your licenses** are all the licenses granted to you for the software under these terms.
 
 **Use** means anything you do with the software requiring one of your licenses.
+
+================================================================================
+
+本项目（数字孪生仿真教学平台，https://github.com/u-lee-xu/conveyor-digital-twin）
+按上述 PolyForm Noncommercial License 1.0.0 授权。要点：
+
+  · 免费：教学、教研、个人学习、学校与其他教育机构、非营利组织、政府机构使用，
+    无需申请、无需付费，可修改、可再分发（需保留许可与下方 Required Notice）。
+  · 需授权：任何以商业获利为目的的使用——收费培训与课程包、随商品或集成项目交付、
+    托管服务（SaaS）、企业内部商业运营——须事先取得著作权人的书面许可。
+  · 软件按「原样」提供，不含任何担保。
+
+第三方依赖（React / Three.js / Rapier / Electron / Vite 等）仍适用各自许可证，
+均为 MIT、ISC、BSD、Apache-2.0 等宽松许可，与本项目的非商业条款不冲突；
+明细与分发义务见 THIRD-PARTY-NOTICES.md。
+
+商业授权与例外咨询：请在 https://github.com/u-lee-xu/conveyor-digital-twin/issues
+提出（注明「商业授权」），或通过该 GitHub 账号公开的联系方式联系。
+
+Required Notice: Copyright (c) 2026 u-lee-xu (https://github.com/u-lee-xu/conveyor-digital-twin)
