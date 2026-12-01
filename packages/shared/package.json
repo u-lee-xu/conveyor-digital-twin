@@ -1,6 +1,7 @@
 {
   "name": "@digital-twin/shared",
   "version": "1.0.0",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "private": true,
   "type": "module",
   "main": "src/index.ts",
