@@ -69,9 +69,6 @@ packages/*/*.png
 # 临时探针脚本：验证用，不进交付
 websocket-server/*.ps1
 
-
-
-
 # 环境变量与密钥：任何形态的 .env 都不得入库（历史上 deploy/.env 曾被提交过，已删但仍可从旧提交取到）
 .env
 .env.*
