@@ -23,7 +23,7 @@
     "@digital-twin/shared": "*",
     "@react-three/drei": "^10.7.7",
     "@react-three/rapier": "^2.2.0",
-    "ws": "^8.21.0"
+    "ws": "^8.23.1"
   },
   "devDependencies": {
     "@electron-toolkit/preload": "^3.0.1",
